@@ -24,7 +24,7 @@ size_t indexof(const T* arr, size_t size, const U& target) {
 
 /*
 
-/*
+
 Removes the first element in an array, fills last space with 0
 
 Arguments:
@@ -47,7 +47,7 @@ uint8_t pop(uint8_t arr[], uint8_t size) {
 }
 
 
-/*
+
 Adds a value to the end of an array
 
 ERASES ANY 0 VALUES

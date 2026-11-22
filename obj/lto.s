@@ -1143,6 +1143,7 @@ __Z4initv:                              ; @_Z4initv
 	push	hl
 	call	_gfx_SetTextBGColor
 	pop	hl
+	call	__Z5titlev
 	jp	__Z4gamev
 	.local	.Lfunc_end3
 .Lfunc_end3:
@@ -1153,10 +1154,10 @@ __Z4initv:                              ; @_Z4initv
 	.type	__Z4gamev,@function
 __Z4gamev:                              ; @_Z4gamev
 ; %bb.0:
-	ld	hl, -81
+	ld	hl, -89
 	call	__frameset
 	xor	a, a
-	ld	(ix - 72), a
+	ld	(ix - 69), a
 	lea	iy, ix - 12
 	lea	hl, ix - 24
 	ld	(ix - 66), hl
@@ -1170,7 +1171,7 @@ __Z4gamev:                              ; @_Z4gamev
 	lea	de, iy + 0
 	inc	de
 	lea	hl, iy + 0
-	ld	(ix - 54), iy
+	ld	(ix - 57), iy
 	ld	bc, 11
 	ldir
 	or	a, a
@@ -1204,12 +1205,12 @@ __Z4gamev:                              ; @_Z4gamev
 	push	hl
 	push	hl
 	call	_gfx_AllocSprite
-	ld	(ix - 57), hl
+	ld	(ix - 54), hl
 	pop	hl
 	pop	hl
 	pop	hl
 	ld	(ix - 27), 1
-	ld	hl, (ix - 54)
+	ld	hl, (ix - 57)
 	push	hl
 	ld	hl, (ix - 63)
 	push	hl
@@ -1236,14 +1237,14 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	hl, (_y)
 	call	__iand
 	ld	(_preloaded_y), hl
-	ld	hl, (ix - 54)
+	ld	hl, (ix - 57)
 	push	hl
 	call	__Z14preload_valuesRN7tinystl13unordered_mapIjhNS_9allocatorEEE
 	pop	hl
 	or	a, a
 	sbc	hl, hl
 	push	hl
-	ld	hl, 16
+	ld	hl, 34
 	push	hl
 	ld	hl, _game8
 	push	hl
@@ -1258,7 +1259,7 @@ __Z4gamev:                              ; @_Z4gamev
 	push	de
 	push	de
 	push	bc
-	ld	de, (ix - 54)
+	ld	de, (ix - 57)
 	push	de
 	push	hl
 	call	__Z12render_leveljRN7tinystl13unordered_mapIjhNS_9allocatorEEEbbbh
@@ -1320,7 +1321,7 @@ __Z4gamev:                              ; @_Z4gamev
 	push	hl
 	ld	hl, 64
 	push	hl
-	ld	hl, (ix - 57)
+	ld	hl, (ix - 54)
 	push	hl
 	call	_gfx_GetSprite
 	pop	hl
@@ -1337,8 +1338,14 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	hl
 	pop	hl
 	call	_gfx_SwapDraw
+	or	a, a
+	sbc	hl, hl
+	push	hl
+	call	_gfx_SetDraw
+	ld	iy, (ix - 54)
+	pop	hl
 	xor	a, a
-	ld	(ix - 69), a                    ; 1-byte Folded Spill
+	ld	(ix - 72), a                    ; 1-byte Folded Spill
 	.local	.LBB4_1
 .LBB4_1:                                ; =>This Inner Loop Header: Depth=1
 	ld	hl, -720868
@@ -1351,19 +1358,45 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	de
 	ld	a, l
 	bit	6, a
-	jp	nz, .LBB4_30
+	jp	nz, .LBB4_66
 ; %bb.2:                                ;   in Loop: Header=BB4_1 Depth=1
 	call	_kb_AnyKey
 	or	a, a
-	jr	nz, .LBB4_4
+	jr	nz, .LBB4_5
 ; %bb.3:                                ;   in Loop: Header=BB4_1 Depth=1
-	ld	hl, (ix - 54)
+	ld	a, (_number_of_ticks_left)
+	or	a, a
+	ld	iy, (ix - 54)
+	jr	z, .LBB4_1
+; %bb.4:                                ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	or	a, a
+	sbc	hl, hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	e, 2
+	ld	b, e
+	call	__bshl
+	ld	e, a
+	push	de
+	push	hl
+	push	iy
+	call	_gfx_Sprite_NoClip
+	pop	hl
+	pop	hl
+	pop	hl
+	ld	hl, (ix - 57)
 	push	hl
 	call	__Z15concurrent_tickRN7tinystl13unordered_mapIjhNS_9allocatorEEE
+	ld	iy, (ix - 54)
 	pop	hl
-	jr	.LBB4_1
-	.local	.LBB4_4
-.LBB4_4:                                ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (ix - 69)                    ; 1-byte Folded Reload
+	ld	(ix - 69), hl
+	jp	.LBB4_65
+	.local	.LBB4_5
+.LBB4_5:                                ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, 20
 	push	hl
 	call	_msleep
@@ -1377,12 +1410,12 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	e, a
 	or	a, a
 	ld	a, -1
-	jr	nz, .LBB4_6
-; %bb.5:                                ;   in Loop: Header=BB4_1 Depth=1
+	jr	nz, .LBB4_7
+; %bb.6:                                ;   in Loop: Header=BB4_1 Depth=1
 	ld	a, 0
-	.local	.LBB4_6
-.LBB4_6:                                ;   in Loop: Header=BB4_1 Depth=1
-	ld	(ix - 76), a
+	.local	.LBB4_7
+.LBB4_7:                                ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 78), a
 	ld	l, (iy)
 	ld	h, (iy + 1)
 	ld.sis	bc, 1
@@ -1390,28 +1423,29 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	a, e
 	or	a, a
 	ld	a, -1
-	jr	z, .LBB4_8
-; %bb.7:                                ;   in Loop: Header=BB4_1 Depth=1
-	ld	a, 0
-	.local	.LBB4_8
-.LBB4_8:                                ;   in Loop: Header=BB4_1 Depth=1
 	ld	c, a
+	jr	z, .LBB4_9
+; %bb.8:                                ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, 0
+	ld	c, a
+	.local	.LBB4_9
+.LBB4_9:                                ;   in Loop: Header=BB4_1 Depth=1
 	ld	e, 1
 	ld	a, l
 	xor	a, e
 	ld	l, a
-	ld	(ix - 81), c                    ; 1-byte Folded Spill
-	ld	(ix - 77), l                    ; 1-byte Folded Spill
+	ld	(ix - 79), l                    ; 1-byte Folded Spill
 	ld	a, l
 	and	a, c
 	ld	l, a
 	bit	0, l
-	jr	nz, .LBB4_10
-; %bb.9:                                ;   in Loop: Header=BB4_1 Depth=1
+	jr	nz, .LBB4_11
+; %bb.10:                               ;   in Loop: Header=BB4_1 Depth=1
 	xor	a, a
-	ld	(ix - 69), a                    ; 1-byte Folded Spill
-	.local	.LBB4_10
-.LBB4_10:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 72), a                    ; 1-byte Folded Spill
+	.local	.LBB4_11
+.LBB4_11:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 86), c                    ; 1-byte Folded Spill
 	ld	l, (iy)
 	ld	h, (iy + 1)
 	ld	e, 2
@@ -1420,41 +1454,369 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	l, a
 	or	a, a
 	ld	a, -1
-	jr	nz, .LBB4_12
-; %bb.11:                               ;   in Loop: Header=BB4_1 Depth=1
+	jr	nz, .LBB4_13
+; %bb.12:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	a, 0
-	.local	.LBB4_12
-.LBB4_12:                               ;   in Loop: Header=BB4_1 Depth=1
-	ld	(ix - 78), a
+	.local	.LBB4_13
+.LBB4_13:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 80), a
 	ld	e, (iy)
 	ld	d, (iy + 1)
 	ld	a, l
 	or	a, a
 	ld	l, -1
-	jr	z, .LBB4_14
-; %bb.13:                               ;   in Loop: Header=BB4_1 Depth=1
+	jr	z, .LBB4_15
+; %bb.14:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	l, 0
-	.local	.LBB4_14
-.LBB4_14:                               ;   in Loop: Header=BB4_1 Depth=1
+	.local	.LBB4_15
+.LBB4_15:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	a, e
 	bit	2, a
 	ld	a, -1
-	jr	z, .LBB4_16
-; %bb.15:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	iy, -720874
+	jr	z, .LBB4_17
+; %bb.16:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	a, 0
-	.local	.LBB4_16
-.LBB4_16:                               ;   in Loop: Header=BB4_1 Depth=1
-	ld	(ix - 79), a                    ; 1-byte Folded Spill
+	.local	.LBB4_17
+.LBB4_17:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 81), a                    ; 1-byte Folded Spill
 	and	a, l
 	ld	l, a
-	ld	(ix - 80), l                    ; 1-byte Folded Spill
+	ld	(ix - 82), l                    ; 1-byte Folded Spill
 	bit	0, l
-	jr	nz, .LBB4_18
-; %bb.17:                               ;   in Loop: Header=BB4_1 Depth=1
+	jr	nz, .LBB4_19
+; %bb.18:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	a, 1
-	ld	(ix - 69), a                    ; 1-byte Folded Spill
-	.local	.LBB4_18
-.LBB4_18:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	(ix - 72), a                    ; 1-byte Folded Spill
+	.local	.LBB4_19
+.LBB4_19:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_27
+; %bb.20:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720872
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_27
+; %bb.21:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_27
+; %bb.22:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720874
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	2, a
+	jr	nz, .LBB4_27
+; %bb.23:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	2, a
+	jr	nz, .LBB4_27
+; %bb.24:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720874
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	jr	nz, .LBB4_27
+; %bb.25:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720872
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	jr	nz, .LBB4_27
+; %bb.26:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	jp	z, .LBB4_53
+	.local	.LBB4_27
+.LBB4_27:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	or	a, a
+	sbc	hl, hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
+	push	hl
+	ld	hl, (ix - 54)
+	push	hl
+	call	_gfx_Sprite_NoClip
+	pop	hl
+	pop	hl
+	pop	hl
+	ld	hl, -720872
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	ld	iy, -720874
+	jr	nz, .LBB4_30
+; %bb.28:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	3, a
+	jr	nz, .LBB4_30
+; %bb.29:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	jr	z, .LBB4_31
+	.local	.LBB4_30
+.LBB4_30:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, _selection_y
+	dec	(hl)
+	.local	.LBB4_31
+.LBB4_31:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720872
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_34
+; %bb.32:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_34
+; %bb.33:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	1, a
+	jr	z, .LBB4_35
+	.local	.LBB4_34
+.LBB4_34:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, _selection_y
+	inc	(hl)
+	.local	.LBB4_35
+.LBB4_35:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	2, a
+	jr	nz, .LBB4_38
+; %bb.36:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	3, a
+	jr	nz, .LBB4_38
+; %bb.37:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, -720870
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
+	pop	de
+	ld	a, l
+	bit	1, a
+	jr	z, .LBB4_39
+	.local	.LBB4_38
+.LBB4_38:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, _selection_x
+	inc	(hl)
+	.local	.LBB4_39
+.LBB4_39:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	2, a
+	jr	nz, .LBB4_43
+; %bb.40:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	3, a
+	jr	nz, .LBB4_43
+; %bb.41:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (iy)
+	ld	h, (iy + 1)
+	ld	a, l
+	bit	1, a
+	jr	nz, .LBB4_43
+; %bb.42:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	ld	l, a
+	jr	.LBB4_44
+	.local	.LBB4_43
+.LBB4_43:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, _selection_x
+	dec	(hl)
+	ld	l, (hl)
+	.local	.LBB4_44
+.LBB4_44:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, l
+	cp	a, 57
+	jr	nz, .LBB4_46
+; %bb.45:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, 56
+	ld	(_selection_x), a
+	ld	l, a
+	.local	.LBB4_46
+.LBB4_46:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_y)
+	ld	e, a
+	cp	a, 57
+	jr	nz, .LBB4_48
+; %bb.47:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, 56
+	ld	(_selection_y), a
+	ld	e, a
+	.local	.LBB4_48
+.LBB4_48:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, l
+	cp	a, -1
+	jr	nz, .LBB4_50
+; %bb.49:                               ;   in Loop: Header=BB4_1 Depth=1
+	xor	a, a
+	ld	(_selection_x), a
+	ld	l, a
+	.local	.LBB4_50
+.LBB4_50:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, e
+	cp	a, -1
+	jr	nz, .LBB4_52
+; %bb.51:                               ;   in Loop: Header=BB4_1 Depth=1
+	xor	a, a
+	ld	(_selection_y), a
+	ld	e, a
+	.local	.LBB4_52
+.LBB4_52:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	bc, 0
+	ld	c, l
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
+	push	hl
+	pop	iy
+	ld	c, e
+	ld	(ix - 85), bc
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
+	push	hl
+	push	iy
+	ld	hl, (ix - 54)
+	push	hl
+	call	_gfx_GetSprite
+	pop	hl
+	pop	hl
+	pop	hl
+	ld	a, (_selection_x)
+	ld	hl, (ix - 85)
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
+	push	hl
+	ld	hl, _cursor_data
+	push	hl
+	call	_gfx_TransparentSprite_NoClip
+	pop	hl
+	pop	hl
+	pop	hl
+	.local	.LBB4_53
+.LBB4_53:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, -720878
 	push	de
 	ld	e, (hl)
@@ -1465,18 +1827,45 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	de
 	ld	a, l
 	bit	5, a
-	jr	z, .LBB4_20
-; %bb.19:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	iy, (ix - 54)
+	jp	z, .LBB4_55
+; %bb.54:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
 	or	a, a
 	sbc	hl, hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	e, 2
+	ld	b, e
+	call	__bshl
+	ld	e, a
+	push	de
 	push	hl
-	call	_gfx_SetDraw
+	push	iy
+	call	_gfx_Sprite_NoClip
 	pop	hl
-	ld	iy, (_x)
-	ld	de, 4
+	pop	hl
+	pop	hl
+	ld	de, (_x)
+	ld	a, (_selection_x)
+	or	a, a
+	sbc	hl, hl
+	ld	l, a
+	ld	bc, 2
+	add	hl, bc
+	call	__ishru
+	push	hl
+	pop	iy
 	add	iy, de
-	ld	hl, (_y)
-	ld	de, 2
+	ld	de, (_y)
+	ld	a, (_selection_y)
+	or	a, a
+	sbc	hl, hl
+	ld	l, a
+	add	hl, bc
+	call	__ishru
 	add	hl, de
 	ld	a, (ix - 27)
 	ld	de, 0
@@ -1490,32 +1879,49 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 32
+	ld	a, (_selection_x)
+	ld	bc, 0
+	push	bc
+	pop	hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ex	de, hl
+	ld	a, (_selection_y)
+	push	bc
+	pop	hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
 	push	hl
-	ld	hl, 64
-	push	hl
-	ld	hl, (ix - 57)
+	push	de
+	ld	hl, (ix - 54)
 	push	hl
 	call	_gfx_GetSprite
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 32
-	push	hl
-	ld	hl, 64
+	ld	a, (_selection_x)
+	or	a, a
+	sbc	hl, hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
 	push	hl
 	ld	hl, _cursor_data
 	push	hl
 	call	_gfx_TransparentSprite_NoClip
+	ld	iy, (ix - 54)
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 1
-	push	hl
-	call	_gfx_SetDraw
-	pop	hl
-	.local	.LBB4_20
-.LBB4_20:                               ;   in Loop: Header=BB4_1 Depth=1
+	.local	.LBB4_55
+.LBB4_55:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, -720876
 	push	de
 	ld	e, (hl)
@@ -1529,9 +1935,10 @@ __Z4gamev:                              ; @_Z4gamev
 	and	a, e
 	ld	l, a
 	or	a, a
-	jp	z, .LBB4_23
-; %bb.21:                               ;   in Loop: Header=BB4_1 Depth=1
+	jp	z, .LBB4_58
+; %bb.56:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, (_x)
+	ld	(ix - 85), hl
 	ld	bc, 127
 	call	__iand
 	push	hl
@@ -1539,6 +1946,7 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	de, 4
 	add	iy, de
 	ld	hl, (_y)
+	ld	(ix - 89), hl
 	call	__iand
 	ex	de, hl
 	lea	hl, iy + 0
@@ -1550,68 +1958,99 @@ __Z4gamev:                              ; @_Z4gamev
 	add	iy, bc
 	add	iy, de
 	ld	a, (iy + 2)
+	ld	iy, (ix - 54)
 	or	a, a
-	jr	z, .LBB4_23
-; %bb.22:                               ;   in Loop: Header=BB4_1 Depth=1
-	or	a, a
-	sbc	hl, hl
-	push	hl
-	call	_gfx_SetDraw
-	pop	hl
-	ld	iy, (_x)
-	ld	de, 4
-	add	iy, de
-	ld	hl, (_y)
-	ld	de, 2
-	add	hl, de
-	ld	a, (ix - 27)
-	dec	de
-	push	de
+	jp	z, .LBB4_58
+; %bb.57:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	ld	l, 2
+	ld	b, l
+	call	__bshru
+	ld	de, 0
 	ld	e, a
-	push	de
+	ld	hl, (ix - 85)
+	add	hl, de
+	ld	(ix - 85), hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshru
+	ld	e, a
+	ld	iy, (ix - 89)
+	add	iy, de
+	ld	a, (ix - 27)
+	ld	hl, 1
+	push	hl
+	ld	l, a
 	push	hl
 	push	iy
+	ld	hl, (ix - 85)
+	push	hl
 	call	__Z13add_tick_tilejjh10Tick_Types
 	pop	hl
 	pop	hl
 	pop	hl
 	pop	hl
 	ld	hl, (_gameTiles_tiles_data)
-	ld	de, 32
+	ld	a, (_selection_x)
+	ld	b, 2
+	call	__bshru
+	ld	de, 0
+	ld	e, a
+	ld	(ix - 85), de
+	ld	a, (_selection_y)
+	call	__bshl
+	ld	e, a
 	push	de
-	ld	de, 64
+	ld	de, (ix - 85)
 	push	de
 	push	hl
 	call	_gfx_Sprite_NoClip
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 32
+	ld	a, (_selection_x)
+	ld	bc, (ix - 85)
+	ld	c, a
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
+	ex	de, hl
+	ld	a, (_selection_y)
+	ld	c, a
+	ld	(ix - 85), bc
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
 	push	hl
-	ld	hl, 64
-	push	hl
-	ld	hl, (ix - 57)
+	push	de
+	ld	hl, (ix - 54)
 	push	hl
 	call	_gfx_GetSprite
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 32
-	push	hl
-	ld	hl, 64
+	ld	a, (_selection_x)
+	ld	hl, (ix - 85)
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
 	push	hl
 	ld	hl, _cursor_data
 	push	hl
 	call	_gfx_TransparentSprite_NoClip
+	ld	iy, (ix - 54)
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 1
-	push	hl
-	call	_gfx_SetDraw
-	pop	hl
-	.local	.LBB4_23
-.LBB4_23:                               ;   in Loop: Header=BB4_1 Depth=1
+	.local	.LBB4_58
+.LBB4_58:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, -720878
 	push	de
 	ld	e, (hl)
@@ -1622,9 +2061,9 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	de
 	ld	a, l
 	bit	6, a
-	jr	z, .LBB4_25
-; %bb.24:                               ;   in Loop: Header=BB4_1 Depth=1
-	ld	hl, (ix - 54)
+	jr	z, .LBB4_60
+; %bb.59:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	hl, (ix - 57)
 	push	hl
 	ld	hl, (ix - 75)
 	push	hl
@@ -1644,46 +2083,49 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	hl, (ix - 75)
 	push	hl
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEED2Ev
+	ld	iy, (ix - 54)
 	pop	hl
-	.local	.LBB4_25
-.LBB4_25:                               ;   in Loop: Header=BB4_1 Depth=1
-	ld	l, (ix - 72)
-	ld	a, (ix - 76)
-	or	a, l
-	ld	l, a
-	ld	e, (ix - 77)                    ; 1-byte Folded Reload
-	ld	a, e
-	and	a, l
-	ld	l, a
+	.local	.LBB4_60
+.LBB4_60:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	l, (ix - 69)
 	ld	a, (ix - 78)
 	or	a, l
 	ld	l, a
+	ld	e, (ix - 79)                    ; 1-byte Folded Reload
+	ld	a, e
+	and	a, l
+	ld	l, a
 	ld	a, (ix - 80)
+	or	a, l
+	ld	l, a
+	ld	a, (ix - 82)
 	and	a, e
 	ld	e, a
-	ld	a, (ix - 79)
+	ld	a, (ix - 81)
 	and	a, l
 	ld	l, a
 	bit	0, e
-	jr	z, .LBB4_27
-; %bb.26:                               ;   in Loop: Header=BB4_1 Depth=1
-	bit	0, (ix - 81)                    ; 1-byte Folded Reload
-	ld	(ix - 72), l                    ; 1-byte Folded Spill
+	jr	z, .LBB4_62
+; %bb.61:                               ;   in Loop: Header=BB4_1 Depth=1
+	bit	0, (ix - 86)                    ; 1-byte Folded Reload
+	ld	(ix - 69), l                    ; 1-byte Folded Spill
 	jp	nz, .LBB4_1
-	.local	.LBB4_27
-.LBB4_27:                               ;   in Loop: Header=BB4_1 Depth=1
-	ld	(ix - 72), hl
+	.local	.LBB4_62
+.LBB4_62:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	ld	(ix - 69), hl
 	or	a, a
 	sbc	hl, hl
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
 	push	hl
-	call	_gfx_SetDraw
-	pop	hl
-	ld	hl, 32
-	push	hl
-	ld	hl, 64
-	push	hl
-	ld	hl, (ix - 57)
-	push	hl
+	push	iy
 	call	_gfx_Sprite_NoClip
 	pop	hl
 	pop	hl
@@ -1707,13 +2149,13 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	hl, (_seed)
 	ld	de, 2
 	push	de
-	ld	de, (ix - 72)
+	ld	de, (ix - 69)
 	push	de
-	ld	e, (ix - 69)                    ; 1-byte Folded Reload
+	ld	e, (ix - 72)                    ; 1-byte Folded Reload
 	push	de
 	ld	de, 0
 	push	de
-	ld	de, (ix - 54)
+	ld	de, (ix - 57)
 	push	de
 	push	hl
 	call	__Z12render_leveljRN7tinystl13unordered_mapIjhNS_9allocatorEEEbbbh
@@ -1724,12 +2166,12 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	hl
 	pop	hl
 	ld	l, 1
-	ld	a, (ix - 69)
+	ld	a, (ix - 72)
 	and	a, l
 	ld	l, a
 	ld	de, 0
 	ld	e, l
-	ld	hl, (ix - 72)
+	ld	hl, (ix - 69)
 	ld	c, 23
 	call	__ishl
 	add	hl, hl
@@ -1745,13 +2187,13 @@ __Z4gamev:                              ; @_Z4gamev
 	ld	hl, (_x)
 	add	hl, de
 	ld	(_x), hl
-	bit	0, (ix - 69)                    ; 1-byte Folded Reload
+	bit	0, (ix - 72)                    ; 1-byte Folded Reload
 	ld	de, 0
-	jr	nz, .LBB4_29
-; %bb.28:                               ;   in Loop: Header=BB4_1 Depth=1
+	jr	nz, .LBB4_64
+; %bb.63:                               ;   in Loop: Header=BB4_1 Depth=1
 	lea	de, iy + 0
-	.local	.LBB4_29
-.LBB4_29:                               ;   in Loop: Header=BB4_1 Depth=1
+	.local	.LBB4_64
+.LBB4_64:                               ;   in Loop: Header=BB4_1 Depth=1
 	ld	hl, (_y)
 	add	hl, de
 	ld	(_y), hl
@@ -1788,19 +2230,41 @@ __Z4gamev:                              ; @_Z4gamev
 	call	_gfx_PrintUInt
 	pop	hl
 	pop	hl
-	ld	hl, 32
+	ld	iy, (ix - 54)
+	.local	.LBB4_65
+.LBB4_65:                               ;   in Loop: Header=BB4_1 Depth=1
+	ld	a, (_selection_x)
+	ld	bc, 0
+	ld	c, a
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
+	ex	de, hl
+	ld	a, (_selection_y)
+	ld	c, a
+	ld	(ix - 78), bc
+	push	bc
+	pop	hl
+	add	hl, hl
+	add	hl, hl
 	push	hl
-	ld	hl, 64
-	push	hl
-	ld	hl, (ix - 57)
-	push	hl
+	push	de
+	push	iy
 	call	_gfx_GetSprite
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 32
-	push	hl
-	ld	hl, 64
+	ld	a, (_selection_x)
+	ld	hl, (ix - 78)
+	ld	l, a
+	add	hl, hl
+	add	hl, hl
+	ld	a, (_selection_y)
+	ld	b, 2
+	call	__bshl
+	ld	e, a
+	push	de
 	push	hl
 	ld	hl, _cursor_data
 	push	hl
@@ -1808,22 +2272,19 @@ __Z4gamev:                              ; @_Z4gamev
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 1
-	push	hl
-	call	_gfx_SetDraw
-	pop	hl
-	ld	hl, (ix - 72)
-	ld	(ix - 72), l                    ; 1-byte Folded Spill
+	ld	hl, (ix - 69)
+	ld	(ix - 69), l                    ; 1-byte Folded Spill
+	ld	iy, (ix - 54)
 	jp	.LBB4_1
-	.local	.LBB4_30
-.LBB4_30:
+	.local	.LBB4_66
+.LBB4_66:
 	ld	hl, (_seed)
 	ld	(ix - 69), hl
 	ld	hl, (_x)
 	ld	(ix - 72), hl
 	ld	hl, (_y)
 	ld	(ix - 75), hl
-	ld	hl, (ix - 54)
+	ld	hl, (ix - 57)
 	push	hl
 	ld	hl, (ix - 60)
 	push	hl
@@ -1850,11 +2311,11 @@ __Z4gamev:                              ; @_Z4gamev
 	push	hl
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEED2Ev
 	pop	hl
-	ld	hl, (ix - 57)
+	ld	hl, (ix - 54)
 	push	hl
 	call	_free
 	pop	hl
-	ld	hl, (ix - 54)
+	ld	hl, (ix - 57)
 	push	hl
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5clearEv
 	pop	hl
@@ -1862,7 +2323,7 @@ __Z4gamev:                              ; @_Z4gamev
 	push	hl
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEED2Ev
 	pop	hl
-	ld	hl, (ix - 54)
+	ld	hl, (ix - 57)
 	push	hl
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEED2Ev
 	ld	sp, ix
@@ -3556,15 +4017,15 @@ __Z10hashCoordsjj:                      ; @_Z10hashCoordsjj
 .Lfunc_end22:
 	.size	__Z10hashCoordsjj, .Lfunc_end22-__Z10hashCoordsjj
                                         ; -- End function
-	.section	.text.__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE,"ax",@progbits
-	.globl	__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE ; -- Begin function _Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
-	.type	__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE,@function
-__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
+	.section	.text.__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE,"ax",@progbits
+	.globl	__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE ; -- Begin function _Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
+	.type	__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE,@function
+__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
 ; %bb.0:
 	ld	hl, -6
 	call	__frameset
-	ld	hl, (ix + 9)
-	ld	iy, (ix + 12)
+	ld	hl, (ix + 6)
+	ld	iy, (ix + 9)
 	ld	bc, 3108411
 	call	__imulu
 	ex	de, hl
@@ -3574,7 +4035,7 @@ __Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z11hashTerr
 	add	hl, de
 	ld	(ix - 3), hl
 	pea	ix - 3
-	ld	hl, (ix + 15)
+	ld	hl, (ix + 12)
 	push	hl
 	pea	ix - 6
 	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE4findERKj
@@ -3588,37 +4049,62 @@ __Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z11hashTerr
 	sbc	hl, bc
 	jr	nz, .LBB23_3
 ; %bb.1:
-	ld	hl, (ix + 9)
+	ld	hl, (ix + 6)
 	push	hl
 	pop	iy
 	add	iy, iy
-	ld	hl, (ix + 12)
+	ld	hl, (ix + 9)
 	add	hl, hl
 	push	hl
 	push	iy
 	call	__Z8perlin2djj
-	pop	hl
-	pop	hl
-	cp	a, 51
-	jr	c, .LBB23_4
+	ld	l, a
+	pop	de
+	pop	de
+	ld	e, 21
+	ld	a, l
+	add	a, e
+	ld	e, a
+	cp	a, 42
+	jr	nc, .LBB23_5
 ; %bb.2:
-	xor	a, a
-	jr	.LBB23_5
+	ld	l, 28
+	jr	.LBB23_4
 	.local	.LBB23_3
 .LBB23_3:
-	ld	a, (iy + 3)
-	jr	.LBB23_5
+	ld	l, (iy + 3)
 	.local	.LBB23_4
 .LBB23_4:
-	ld	a, 28
-	.local	.LBB23_5
-.LBB23_5:
+	ld	a, l
 	ld	sp, ix
 	pop	ix
 	ret
+	.local	.LBB23_5
+.LBB23_5:
+	ld	c, 31
+	ld	a, l
+	add	a, c
+	ld	e, a
+	cp	a, 62
+	jr	nc, .LBB23_7
+; %bb.6:
+	ld	l, 29
+	jr	.LBB23_4
+	.local	.LBB23_7
+.LBB23_7:
+	ld	e, 101
+	ld	a, l
+	add	a, e
+	ld	l, a
+	cp	a, -54
+                                        ; kill: def $a killed $a
+	sbc	a, a
+	add	a, c
+	ld	l, a
+	jp	.LBB23_4
 	.local	.Lfunc_end23
 .Lfunc_end23:
-	.size	__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE, .Lfunc_end23-__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
+	.size	__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE, .Lfunc_end23-__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
                                         ; -- End function
 	.section	.text.__Z15create_randSeedv,"ax",@progbits
 	.globl	__Z15create_randSeedv           ; -- Begin function _Z15create_randSeedv
@@ -3743,9 +4229,7 @@ __Z14preload_valuesRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z14preload_
 	push	de
 	push	hl
 	push	iy
-	push	hl
-	call	__Z11hashTerrainjjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
-	pop	hl
+	call	__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
 	pop	hl
 	pop	hl
 	pop	hl
@@ -5200,10 +5684,6 @@ __Z15concurrent_tickRN7tinystl13unordered_mapIjhNS_9allocatorEEE: ; @_Z15concurr
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, 1
-	push	hl
-	call	_gfx_SetDraw
-	pop	hl
 	.local	.LBB30_46
 .LBB30_46:
 	ld	sp, ix
@@ -5268,1008 +5748,155 @@ __Z8containsIhhEbPKT_jRKT0_:            ; @_Z8containsIhhEbPKT_jRKT0_
 .Lfunc_end31:
 	.size	__Z8containsIhhEbPKT_jRKT0_, .Lfunc_end31-__Z8containsIhhEbPKT_jRKT0_
                                         ; -- End function
-	.section	.text.__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_,"ax",@progbits
-	.globl	__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_ ; -- Begin function _Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_
-	.type	__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_,@function
-__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_: ; @_Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_
+	.section	.text.__Z12getTicksLeftv,"ax",@progbits
+	.globl	__Z12getTicksLeftv              ; -- Begin function _Z12getTicksLeftv
+	.type	__Z12getTicksLeftv,@function
+__Z12getTicksLeftv:                     ; @_Z12getTicksLeftv
 ; %bb.0:
-	ld	hl, -55
+	ld	a, (_number_of_ticks_left)
+	ret
+	.local	.Lfunc_end32
+.Lfunc_end32:
+	.size	__Z12getTicksLeftv, .Lfunc_end32-__Z12getTicksLeftv
+                                        ; -- End function
+	.section	.text.__Z5titlev,"ax",@progbits
+	.globl	__Z5titlev                      ; -- Begin function _Z5titlev
+	.type	__Z5titlev,@function
+__Z5titlev:                             ; @_Z5titlev
+; %bb.0:
+	ld	hl, -32
 	call	__frameset
-	ld	iy, (ix + 6)
-	ld	hl, (iy)
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jp	z, .LBB32_75
-; %bb.1:
-	ld	de, (ix + 9)
-	lea	bc, ix - 3
-	ld	hl, (iy + 3)
-	ld	hl, (hl)
-	ld	(ix - 32), hl
-	ld	hl, (hl)
-	ld	(ix - 3), hl
-	ld	(ix - 35), bc
+	ld	hl, _titlep
+	ld	de, 510
+	lea	bc, ix - 12
+	ld	(ix - 15), bc
+	ld	bc, 0
 	push	bc
 	push	de
-	pea	ix - 22
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE4findERKj
+	push	hl
+	call	_gfx_SetPalette
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	hl, (ix - 22)
-	add	hl, bc
 	or	a, a
-	sbc	hl, bc
-	jr	nz, .LBB32_3
-; %bb.2:
-	lea	hl, ix - 6
-	ld	de, (ix - 32)
-	ld	(ix - 6), de
-	push	de
-	ld	iy, 0
-	add	iy, sp
-	ld	a, (hl)
-	ld	(iy), a
-	ld	a, (ix - 5)
-	ld	(iy + 1), a
-	ld	a, (ix - 4)
-	ld	(iy + 2), a
-	ld	hl, (ix + 6)
+	sbc	hl, hl
 	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE
-	jp	.LBB32_74
-	.local	.LBB32_3
-.LBB32_3:
-	lea	hl, ix - 29
-	ld	(ix - 38), hl
-	ld	hl, (ix - 35)
+	ld	hl, 34
 	push	hl
-	ld	hl, (ix + 9)
+	ld	hl, _game8
 	push	hl
-	pea	ix - 22
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE4findERKj
+	call	_gfx_SetPalette
 	pop	hl
 	pop	hl
 	pop	hl
-	ld	iy, (ix - 22)
-	ld	d, (iy + 3)
-	ld	iy, (ix - 32)
-	ld	e, (iy + 3)
-	ld	iy, (ix - 3)
-	lea	hl, iy + 0
-	ld	bc, -3108411
-	add	hl, bc
-	ld	(ix - 9), hl
-	lea	hl, iy + 0
-	ld	bc, 3108411
-	add	hl, bc
-	ld	(ix - 12), hl
-	lea	hl, iy + 0
-	ld	bc, -2610411
-	add	hl, bc
-	ld	(ix - 15), hl
-	ld	bc, 2610411
-	add	iy, bc
-	ld	(ix - 18), iy
-	ld	a, e
-	or	a, a
-	jp	z, .LBB32_73
-; %bb.4:
-	ld	a, d
-	or	a, a
-	jp	z, .LBB32_73
-; %bb.5:
-	dec	e
-	ld	a, e
-	cp	a, 4
-	jp	nc, .LBB32_65
-; %bb.6:
-	lea	hl, ix - 9
-	ld	(ix - 44), hl
-	lea	hl, ix - 12
-	ld	(ix - 50), hl
-	lea	hl, ix - 15
-	ld	(ix - 47), hl
-	lea	iy, ix - 18
-	ld	bc, 0
-	ld	c, e
-	ld	hl, JTI32_0
-	add	hl, bc
-	add	hl, bc
-	add	hl, bc
-	ld	b, d
-	ld	hl, (hl)
-	ld	c, 84
-	ld	de, (ix + 6)
-	jp	(hl)
-	.local	.LBB32_7
-.LBB32_7:
-	ld	hl, (ix - 35)
+	call	__Z15create_randSeedv
 	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jr	nz, .LBB32_9
-; %bb.8:
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
+	call	__Z10perlinInitj
 	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 12)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
+	ld	(ix - 12), 0
 	ld	hl, (ix - 15)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 18)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
+	pop	de
+	inc	de
+	ld	bc, 11
+	ldir
+	ld	hl, _malloc
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	.local	.LBB32_9
-.LBB32_9:
-	ld	hl, (ix - 35)
+	ld	hl, 86
 	push	hl
-	ld	hl, (ix + 9)
+	ld	hl, 168
 	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
+	call	_gfx_AllocSprite
 	pop	de
 	pop	de
-	ld	(hl), 0
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 1
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	jp	.LBB32_64
-	.local	.LBB32_10
-.LBB32_10:
-	ld	a, b
-	cp	a, 6
-	jp	nc, .LBB32_18
-; %bb.11:
-	ld	a, 1
-	call	__bshl
-	ld	l, 42
-	and	a, l
-	ld	l, a
-	or	a, a
-	jp	z, .LBB32_18
-; %bb.12:
-	inc	b
-	ld	(ix - 41), b
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	ld	(ix - 53), iy
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
 	pop	de
-	pop	de
-	ld	a, (ix - 41)
-	ld	(hl), a
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 12)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 15)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 18)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	pea	ix - 22
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE4findERKj
-	ld	c, 84
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	iy, (ix - 22)
-	ld	b, (iy + 3)
-	ld	iy, (ix - 53)
-	jp	.LBB32_18
-	.local	.LBB32_13
-.LBB32_13:
-	ld	a, b
-	cp	a, 7
-	jp	nc, .LBB32_16
-; %bb.14:
-	ld	a, 1
-	call	__bshl
-	and	a, c
-	ld	l, a
-	or	a, a
-	jp	z, .LBB32_16
-; %bb.15:
-	dec	b
-	ld	(ix - 41), b
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	ld	(ix - 53), iy
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (ix - 41)
-	ld	(hl), a
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 12)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 15)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 18)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 4
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	pea	ix - 22
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE4findERKj
-	ld	c, 84
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	iy, (ix - 22)
-	ld	b, (iy + 3)
-	ld	iy, (ix - 53)
-	ld	de, (ix + 6)
-	.local	.LBB32_16
-.LBB32_16:
-	ld	a, b
-	cp	a, 9
-	jr	nz, .LBB32_18
-; %bb.17:
-	ld	a, 9
-	ld	(ix - 41), a
-	ld	hl, (ix - 44)
-	push	hl
+	ld	de, 4
 	push	de
-	ld	(ix - 53), iy
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 3
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 6)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 3
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 6)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 3
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 6)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 3
-	jp	.LBB32_60
-	.local	.LBB32_18
-.LBB32_18:
-	ld	a, b
-	cp	a, 7
-	ld	(ix - 41), b
-	jp	nc, .LBB32_60
-; %bb.19:
-	ld	a, 1
-	call	__bshl
-	ld	l, 42
-	and	a, l
-	ld	l, a
-	or	a, a
-	ld	(ix - 53), iy
-	ld	a, 1
-	jp	z, .LBB32_33
-; %bb.20:
-	ld	(ix - 54), a
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jr	z, .LBB32_26
-; %bb.21:
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jr	z, .LBB32_26
-; %bb.22:
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jr	z, .LBB32_26
-; %bb.23:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jr	z, .LBB32_26
-; %bb.24:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jr	z, .LBB32_26
-; %bb.25:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jp	nz, .LBB32_34
-	.local	.LBB32_26
-.LBB32_26:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jp	z, .LBB32_41
-; %bb.27:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jp	z, .LBB32_41
-; %bb.28:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jp	z, .LBB32_41
-; %bb.29:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jp	z, .LBB32_41
-; %bb.30:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jp	z, .LBB32_41
-; %bb.31:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jp	z, .LBB32_41
-; %bb.32:
-	ld	a, 3
-	jr	.LBB32_40
-	.local	.LBB32_33
-.LBB32_33:
-	call	__bshl
-	and	a, c
-	ld	l, a
-	or	a, a
-	ld	hl, (ix - 44)
-	jp	nz, .LBB32_43
-	jp	.LBB32_60
-	.local	.LBB32_34
-.LBB32_34:
-	ld	a, 5
-	ld	(ix - 55), a
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jr	z, .LBB32_39
-; %bb.35:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jr	z, .LBB32_39
-; %bb.36:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jr	z, .LBB32_39
-; %bb.37:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 1
-	jr	z, .LBB32_39
-; %bb.38:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 3
-	jp	nz, .LBB32_86
-	.local	.LBB32_39
-.LBB32_39:
-	ld	a, 5
-	.local	.LBB32_40
-.LBB32_40:
-	ld	(ix - 54), a
-	.local	.LBB32_41
-.LBB32_41:
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (ix - 54)
-	ld	(hl), a
-	ld	b, (ix - 41)                    ; 1-byte Folded Reload
-	ld	a, b
-	cp	a, 2
-	ld	hl, (ix - 44)
-	jr	z, .LBB32_43
-; %bb.42:
-	ld	a, b
-	cp	a, 4
-	jp	nz, .LBB32_60
-	.local	.LBB32_43
-.LBB32_43:
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jp	z, .LBB32_51
-; %bb.44:
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_51
-; %bb.45:
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_51
-; %bb.46:
-	ld	hl, (ix - 44)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jr	z, .LBB32_51
-; %bb.47:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jr	z, .LBB32_51
-; %bb.48:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_51
-; %bb.49:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_51
-; %bb.50:
-	ld	hl, (ix - 50)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jp	nz, .LBB32_76
-	.local	.LBB32_51
-.LBB32_51:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jp	z, .LBB32_59
-; %bb.52:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_59
-; %bb.53:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_59
-; %bb.54:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jr	z, .LBB32_59
-; %bb.55:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jr	z, .LBB32_59
-; %bb.56:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_59
-; %bb.57:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_59
-; %bb.58:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jp	nz, .LBB32_85
-	.local	.LBB32_59
-.LBB32_59:
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 2
-	.local	.LBB32_60
-.LBB32_60:
-	ld	hl, (ix + 9)
-	ld	de, (ix - 35)
+	ld	de, 78
 	push	de
+	ld	(ix - 18), hl
 	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
+	call	_gfx_GetSprite
+	pop	hl
+	pop	hl
+	pop	hl
+	ld	hl, -720868
+	ld	c, 1
+	ld	de, 0
+	ld	(ix - 21), de
+	.local	.LBB33_1
+.LBB33_1:                               ; =>This Loop Header: Depth=1
+                                        ;     Child Loop BB33_3 Depth 2
+	push	de
+	ld	e, (hl)
+	inc	hl
+	ld	d, (hl)
+	ld	l, e
+	ld	h, d
 	pop	de
-	pop	de
-	ld	a, (hl)
-	ld	l, (ix - 41)                    ; 1-byte Folded Reload
-	cp	a, l
-	jp	z, .LBB32_65
-; %bb.61:
 	ld	a, l
-	cp	a, 9
-	ld	de, (ix + 6)
-	jr	nz, .LBB32_63
-; %bb.62:
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	push	de
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 12)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
+	bit	6, a
+	jp	nz, .LBB33_10
+; %bb.2:                                ;   in Loop: Header=BB33_1 Depth=1
+	ld	(ix - 25), e                    ; 1-byte Folded Spill
+	or	a, a
+	sbc	hl, hl
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
+	ld	(ix - 26), c                    ; 1-byte Folded Spill
+	call	_gfx_Blit
 	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 15)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
+	ld	hl, 4
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
+	ld	hl, 78
+	push	hl
 	ld	hl, (ix - 18)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 3
-	pea	ix - 22
-	ld	hl, (ix + 6)
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	ld	de, (ix + 6)
+	call	_gfx_Sprite_NoClip
 	pop	hl
 	pop	hl
 	pop	hl
-	.local	.LBB32_63
-.LBB32_63:
-	ld	hl, (ix - 9)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 1
-	pea	ix - 22
-	push	de
-	.local	.LBB32_64
-.LBB32_64:                              ; %.preheader
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 12)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 1
-	pea	ix - 22
-	ld	hl, (ix + 6)
+	ld	hl, 4
 	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 15)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 1
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	ld	hl, (ix - 18)
-	ld	(ix - 22), hl
-	ld	(ix - 19), 1
-	pea	ix - 22
-	ld	hl, (ix + 6)
-	push	hl
-	pea	ix - 26
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE6insertERKNS_4pairIjhEE
-	pop	hl
-	pop	hl
-	pop	hl
-	.local	.LBB32_65
-.LBB32_65:                              ; %.preheader
-	ld	iy, 0
-	xor	a, a
-	ld	bc, 20
-	lea	de, iy + 0
-	.local	.LBB32_66
-.LBB32_66:                              ; =>This Loop Header: Depth=1
-                                        ;     Child Loop BB32_68 Depth 2
-	push	de
+	call	_gfx_ShiftLeft
+	push	af
+	ld	a, (ix - 26)                    ; 1-byte Folded Reload
+	ld	iyl, a
+	pop	af
 	pop	hl
 	or	a, a
-	sbc	hl, bc
-	jp	z, .LBB32_73
-; %bb.67:                               ;   in Loop: Header=BB32_66 Depth=1
-	ld	(ix - 44), de
+	sbc	hl, hl
+	ex	de, hl
+	ld	e, iyl
 	ex	de, hl
 	add	hl, hl
 	add	hl, hl
-	add	hl, hl
-	add	hl, hl
-	ld	(ix - 53), hl
-	ld	l, a
-	ld	(ix - 41), hl
-	.local	.LBB32_68
-.LBB32_68:                              ;   Parent Loop BB32_66 Depth=1
+	ex	de, hl
+	ld	hl, 320
+	or	a, a
+	sbc	hl, de
+	ld	(ix - 29), hl
+	ld	bc, 0
+	ld	(ix - 24), bc
+	.local	.LBB33_3
+.LBB33_3:                               ;   Parent Loop BB33_1 Depth=1
                                         ; =>  This Inner Loop Header: Depth=2
-	lea	hl, iy + 0
+	push	bc
+	pop	hl
 	ld	de, 15
 	or	a, a
 	sbc	hl, de
-	jp	z, .LBB32_72
-; %bb.69:                               ;   in Loop: Header=BB32_68 Depth=2
-	ld	hl, (ix - 3)
-	ld	(ix - 50), hl
-	ld	hl, (_x)
-	ld	de, (ix - 44)
-	add	hl, de
-	ld	bc, 3108411
-	call	__imulu
-	ex	de, hl
-	ld	bc, (_y)
-	ld	(ix - 47), iy
-	add	iy, bc
-	lea	hl, iy + 0
-	ld	bc, 2610411
-	call	__imulu
-	add	hl, de
-	ex	de, hl
-	ld	hl, (ix - 50)
-	or	a, a
-	sbc	hl, de
-	jr	nz, .LBB32_71
-; %bb.70:                               ;   in Loop: Header=BB32_68 Depth=2
-	ld	hl, (ix - 35)
+	jr	z, .LBB33_5
+; %bb.4:                                ;   in Loop: Header=BB33_3 Depth=2
+	ld	hl, (ix - 15)
 	push	hl
-	ld	hl, (ix + 9)
+	push	bc
+	ld	hl, (ix - 21)
 	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
+	ld	(ix - 32), bc
+	call	__Z11hashTerrainjjRN7tinystl13unordered_mapIjhNS_9allocatorEEE
+	pop	hl
+	pop	hl
+	pop	hl
 	or	a, a
 	sbc	hl, hl
 	ld	l, a
@@ -6279,317 +5906,121 @@ __Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_: ; @_Z4tickRN7tinystl13u
 	ld	hl, _gameTiles_tiles_data
 	add	hl, de
 	ld	hl, (hl)
-	ld	de, (ix - 41)
+	ld	de, (ix - 24)
 	push	de
-	ld	de, (ix - 53)
-	push	de
-	push	hl
-	call	_gfx_Sprite_NoClip
-	pop	hl
-	pop	hl
-	pop	hl
-	.local	.LBB32_71
-.LBB32_71:                              ;   in Loop: Header=BB32_68 Depth=2
-	ld	iy, (ix - 47)
-	inc	iy
-	ld	a, 16
-	ld	l, a
-	ld	de, (ix - 41)
-	ld	a, e
-	add	a, l
-	ld	e, a
-	ld	(ix - 41), de
-	xor	a, a
-	ld	bc, 20
-	jp	.LBB32_68
-	.local	.LBB32_72
-.LBB32_72:                              ;   in Loop: Header=BB32_66 Depth=1
-	ld	de, (ix - 44)
-	inc	de
-	ld	iy, 0
-	jp	.LBB32_66
-	.local	.LBB32_73
-.LBB32_73:                              ; %.loopexit
-	ld	hl, (ix - 32)
-	ld	(ix - 29), hl
-	push	hl
-	ld	iy, 0
-	add	iy, sp
-	ld	hl, (ix - 38)
-	ld	a, (hl)
-	ld	(iy), a
-	ld	a, (ix - 28)
-	ld	(iy + 1), a
-	ld	a, (ix - 27)
-	ld	(iy + 2), a
-	ld	hl, (ix + 6)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE
-	pop	hl
-	pop	hl
-	ld	hl, (ix + 6)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5clearEv
-	pop	hl
-	ld	hl, 96
-	push	hl
-	ld	hl, 48
-	push	hl
-	call	_gfx_SetTextXY
-	pop	hl
-	pop	hl
-	ld	hl, (ix + 6)
-	ld	hl, (hl)
-	ld	de, 3
+	ld	de, (ix - 29)
 	push	de
 	push	hl
-	call	_gfx_PrintUInt
-	.local	.LBB32_74
-.LBB32_74:
+	call	_gfx_Sprite
+	ld	bc, (ix - 32)
+	push	af
+	ld	a, (ix - 26)                    ; 1-byte Folded Reload
+	ld	iyl, a
+	pop	af
 	pop	hl
 	pop	hl
-	.local	.LBB32_75
-.LBB32_75:
-	ld	sp, ix
-	pop	ix
-	ret
-	.local	.LBB32_76
-.LBB32_76:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jp	z, .LBB32_84
-; %bb.77:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_84
-; %bb.78:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_84
-; %bb.79:
-	ld	hl, (ix - 47)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jr	z, .LBB32_84
-; %bb.80:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 2
-	jr	z, .LBB32_84
-; %bb.81:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 4
-	jr	z, .LBB32_84
-; %bb.82:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 6
-	jr	z, .LBB32_84
-; %bb.83:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 9
-	jp	nz, .LBB32_59
-	.local	.LBB32_84
-.LBB32_84:
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 6
-	jp	.LBB32_60
-	.local	.LBB32_85
-.LBB32_85:
-	ld	hl, (ix - 35)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	(hl), 4
-	jp	.LBB32_60
-	.local	.LBB32_86
-.LBB32_86:
-	ld	hl, (ix - 53)
-	push	hl
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEEixERKj
-	pop	de
-	pop	de
-	ld	a, (hl)
-	cp	a, 5
-	jr	z, .LBB32_88
-; %bb.87:
-	ld	a, 1
-	ld	(ix - 55), a                    ; 1-byte Folded Spill
-	.local	.LBB32_88
-.LBB32_88:
-	ld	a, (ix - 55)
-	jp	.LBB32_40
-	.local	.Lfunc_end32
-.Lfunc_end32:
-	.size	__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_, .Lfunc_end32-__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_
-	.section	.rodata.__Z4tickRN7tinystl13unordered_mapIjhNS_9allocatorEEES3_,"a",@progbits
-JTI32_0:
-	d24	.LBB32_18
-	d24	.LBB32_7
-	d24	.LBB32_10
-	d24	.LBB32_13
-                                        ; -- End function
-	.section	.text.__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE,"ax",@progbits
-	.weak	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE ; -- Begin function _ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE
-	.type	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE,@function
-__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE: ; @_ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE
-; %bb.0:
-	ld	hl, -6
-	call	__frameset
-	ld	hl, (ix + 9)
-	push	hl
-	call	__ZN7tinystl4hashIjEEjRKT_
-	ld	(ix - 3), hl
 	pop	hl
-	ld	iy, (ix + 6)
-	ld	bc, (iy + 3)
-	ld	(ix - 6), bc
-	ld	hl, (iy + 6)
-	or	a, a
-	sbc	hl, bc
-	ld	bc, 3
-	call	__idivs
-	ld	de, -2
+	inc	bc
+	ld	de, 16
+	ld	hl, (ix - 24)
 	add	hl, de
-	ld	bc, (ix - 3)
-	call	__iand
-	ld	iy, (ix + 9)
-	ld	de, (iy + 4)
-	ld	iy, (ix - 6)
-	ld	(ix - 3), de
+	ld	(ix - 24), hl
+	jr	.LBB33_3
+	.local	.LBB33_5
+.LBB33_5:                               ;   in Loop: Header=BB33_1 Depth=1
+	inc	iyl
+	ld	a, iyl
+	cp	a, 5
+	ccf
+                                        ; kill: def $a killed $a
+	sbc	a, a
+	bit	0, a
+	ld	l, 1
+	jr	nz, .LBB33_7
+; %bb.6:                                ;   in Loop: Header=BB33_1 Depth=1
+	ex	de, hl
+	ld	e, iyl
+	ex	de, hl
+	.local	.LBB33_7
+.LBB33_7:                               ;   in Loop: Header=BB33_1 Depth=1
+	ld	(ix - 24), l
+	and	a, 1
+	or	a, a
+	sbc	hl, hl
+	ex	de, hl
+	ld	e, a
+	ld	hl, (ix - 21)
+	add	hl, de
+	ld	(ix - 21), hl
+	ld	hl, 4
 	push	hl
-	pop	de
-	inc	de
+	ld	hl, 78
+	push	hl
+	ld	hl, (ix - 18)
+	push	hl
+	call	_gfx_GetSprite
+	pop	hl
+	pop	hl
+	pop	hl
+	or	a, a
+	sbc	hl, hl
+	ld	l, (ix - 25)                    ; 1-byte Folded Reload
 	ld	bc, 3
 	call	__imulu
-	push	hl
-	pop	bc
-	add	iy, bc
-	.local	.LBB33_1
-.LBB33_1:                               ; =>This Inner Loop Header: Depth=1
-	ld	hl, (iy)
-	ld	bc, (ix + 9)
-	or	a, a
-	sbc	hl, bc
-	jr	nz, .LBB33_3
-; %bb.2:                                ;   in Loop: Header=BB33_1 Depth=1
-	ld	hl, (ix - 3)
-	ld	(iy), hl
-	dec	de
-	lea	iy, iy - 3
-	sbc	hl, hl
-	adc	hl, de
-	jr	nz, .LBB33_1
-	.local	.LBB33_3
-.LBB33_3:
-	ld	iy, (ix + 9)
-	ld	de, (iy + 7)
-	sbc	hl, hl
-	adc	hl, de
-	jr	z, .LBB33_5
-; %bb.4:
-	ld	hl, (iy + 4)
-	lea	bc, iy + 0
+	ex	de, hl
+	ld	hl, _title_anim_tiles_data
+	add	hl, de
+	ld	hl, (hl)
+	ld	de, 6
 	push	de
-	pop	iy
-	ld	(iy + 4), hl
-	push	bc
-	pop	iy
-	.local	.LBB33_5
-.LBB33_5:
-	ld	hl, (ix - 3)
+	ld	de, 168
+	push	de
 	push	hl
-	pop	bc
-	add	hl, bc
-	or	a, a
-	sbc	hl, bc
-	jr	z, .LBB33_7
-; %bb.6:
-	lea	hl, iy + 0
-	push	bc
-	pop	iy
-	ld	(iy + 7), de
-	push	hl
-	pop	iy
-	.local	.LBB33_7
-.LBB33_7:
-	push	iy
-	call	__ZdlPv
+	call	_gfx_TransparentSprite_NoClip
 	pop	hl
-	ld	iy, (ix + 6)
-	ld	hl, (iy)
-	dec	hl
-	ld	(iy), hl
+	pop	hl
+	pop	hl
+	ld	hl, 36
+	push	hl
+	ld	hl, 85
+	push	hl
+	ld	hl, _title_static_data
+	push	hl
+	call	_gfx_TransparentSprite_NoClip
+	ld	e, (ix - 25)                    ; 1-byte Folded Reload
+	pop	hl
+	pop	hl
+	pop	hl
+	inc	e
+	ld	a, e
+	cp	a, 30
+	ld	a, 0
+	jr	z, .LBB33_9
+; %bb.8:                                ;   in Loop: Header=BB33_1 Depth=1
+	ld	a, e
+	.local	.LBB33_9
+.LBB33_9:                               ;   in Loop: Header=BB33_1 Depth=1
+	ld	(ix - 25), a
+	call	_gfx_SwapDraw
+	ld	c, (ix - 24)                    ; 1-byte Folded Reload
+	ld	e, (ix - 25)                    ; 1-byte Folded Reload
+	ld	hl, -720868
+	jp	.LBB33_1
+	.local	.LBB33_10
+.LBB33_10:
+	ld	hl, (ix - 18)
+	push	hl
+	call	_free
+	pop	hl
+	ld	hl, (ix - 15)
+	push	hl
+	call	__ZN7tinystl13unordered_mapIjhNS_9allocatorEED2Ev
 	ld	sp, ix
 	pop	ix
 	ret
 	.local	.Lfunc_end33
 .Lfunc_end33:
-	.size	__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE, .Lfunc_end33-__ZN7tinystl13unordered_mapIjhNS_9allocatorEE5eraseENS_23unordered_hash_iteratorIKNS_19unordered_hash_nodeIjhEEEE
+	.size	__Z5titlev, .Lfunc_end33-__Z5titlev
                                         ; -- End function
 	.section	.data._gameTiles_tile_0_data,"aw",@progbits
 	.balign	1
@@ -6773,19 +6204,213 @@ _gameTiles_tile_28_data:
 	.balign	1
 	.globl	_gameTiles_tile_29_data
 _gameTiles_tile_29_data:
-	.ascii	"\020\020\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\001\001\003\003\001\003\003\003\003\003\001\001\001\003\003\003\003\003\001\001\001\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\001\003\003\003\003\003\003\003\003\003\003\003\003\001\001\003\003\001\001\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\001\001\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003"
+	.ascii	"\020\020\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\t\f\f\f\t\f\f\f\f\t\f\t\f\f\f\t\f\f\f\f\f\t\f\f\t\f\f\f\t\f\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\f\t\f\f\f\t\f\f\t\f\f\f\f\f\t\f\f\f\t\f\t\f\f\f\f\t\f\f\f\t\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\t\f\f\f\t\f\f\f\f\t\f\t\f\f\f\t\f\f\f\f\f\t\f\f\t\f\f\f\t\f\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f\f\f\f\t\f\f\t\f\f\f\t\f\f\t\f\f\f\f\f\t\f\f\f\t\f\t\f\f\f\f\t\f\f\f\t\f\f\f\f\t\f\t\f\f\f\f\f\t\f\t\f\f"
 
 	.section	.data._gameTiles_tile_30_data,"aw",@progbits
 	.balign	1
 	.globl	_gameTiles_tile_30_data
 _gameTiles_tile_30_data:
-	.ascii	"\020\020\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\001\001\001\003\003\003\001\001\003\001\001\001\001\001\001\003\003\003\003\003\003\001\001\003\001\003\003\001\003\003\003\003\003\003\003\003\003\001\003\003\001\003\003\001\003\003\003\003\003\003\003\003\003\001\003\003\001\003\003\003\001\003\003\003\003\003\003\003\001\001\003\001\003\003\003\003\001\003\003\003\003\003\003\003\001\001\001\001\003\003\003\003\001\003\003\003\003\003\003\003\001\001\003\001\003\003\003\003\003\001\003\003\003\003\003\003\001\001\003\003\001\003\003\003\001\001\003\003\003\003\003\003\001\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003"
+	.ascii	"\020\020\016\016\r\016\016\r\016\016\016\016\016\016\016\016\016\016\016\016\r\016\016\r\016\016\r\016\016\016\016\016\016\016\016\016\r\016\016\r\016\016\r\016\016\016\016\016\016\016\016\r\016\016\r\016\016\r\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\007\016\016\016\016\016\016\016\016\016\016\016\016\016\016\007\006\007\016\016\016\016\016\f\016\016\016\016\016\016\016\016\007\016\016\016\016\016\f\t\f\016\016\016\016\016\016\016\016\016\016\r\016\016\016\f\016\016\016\016\016\r\016\016\r\016\016\r\016\016\016\016\016\016\016\016\016\r\016\016\r\016\016\r\016\016\016\016\016\016\016\016\016\016\016\r\016\016\r\016\016\016\016\r\016\016\016\016\005\016\016\016\016\016\016\016\016\016\016\r\016\016\016\005\004\005\016\016\r\r\016\016\016\016\r\016\016\016\016\016\005\016\016\016\016\r\016\016\016\016\016\016\016\016\016\016\016\016\016\r\r\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016\016"
 
 	.section	.data._gameTiles_tile_31_data,"aw",@progbits
 	.balign	1
 	.globl	_gameTiles_tile_31_data
 _gameTiles_tile_31_data:
-	.ascii	"\020\020\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\001\001\003\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\003\001\003\001\001\003\003\003\003\003\003\003\003\001\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\001\001\001\001\001\001\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\001\003\003\003\003\003\003\003\003\003\003\001\003\003\003\003\001\003\003\003\003\001\003\003\003\003\003\001\003\003\003\003\003\001\003\003\003\003\001\001\003\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\001\003\003\001\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003\003"
+	.ascii	"\020\020\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\001\020\020\020\001\020\020\020\001\020\020\020\020\020\020\020\001\001\001\001\001\001\001\001\001\001\001\001\020\020\020\020\020\020\001\020\020\020\001\020\020\020\001\020\020\020\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\020\020\020\020\001\020\020\020\001\020\020\020\001\020\020\020\020\020\001\001\001\001\001\001\001\001\001\001\001\001\020\020\020\020\001\020\020\020\001\020\020\020\001\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017\017\020\020\020\020\020\020\020\020\020\020\020\020\020\020\017"
+
+	.section	.data._title_anim_tile_0_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_0_data
+_title_anim_tile_0_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\362\364\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\364\361\361\361\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\364\377\377\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\366\363\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\362\363\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\362\362\362\364\366\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\366\363\362\362\362\362\362\364\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\365\365\364\362\365\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\367\367\366\367\367\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\363\363\363\367\367\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\363\363\364\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\364\364\365\365\365\366\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\363\364\364\365\365\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\362\362\362\362\362\362\362\362\362\362\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\361\361\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\365\366\366\367\366\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\361\000\000\000\000"
+
+	.section	.data._title_anim_tile_1_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_1_data
+_title_anim_tile_1_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\364\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\366\367\367\365\362\362\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\365\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\363\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\363\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\367\367\367\366\362\377\361\361\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\365\364\367\367\367\365\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\364\364\366\367\367\367\365\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\364\377\377\362\362\362\362\362\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\366\367\366\364\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\365\362\363\365\365\366\366\367\367\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\366\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\365\365\365\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\365\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\364\363\363\363\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\364\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\362\362\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\362\362\362\362\362\363\364\365\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\361\361\361\361\362\362\362\362\362\363\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\361\361\361\361\361\361\361\361\362\362\362\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\361\361\361\361\361\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\366\366\367\367\377\377\377\377\377\377\377\377\000\000\000\362\363\363\364\364\365\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\366\365\365\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_2_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_2_data
+_title_anim_tile_2_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\366\367\367\367\366\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\366\365\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\365\364\362\361\361\361\363\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\365\362\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\366\362\361\361\361\361\362\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\361\361\362\362\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\365\363\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\367\367\367\367\365\363\362\361\361\361\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\364\367\367\367\367\366\364\362\362\362\362\364\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\363\363\363\363\363\365\366\365\367\367\367\365\363\363\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\366\367\367\366\366\367\367\367\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\365\365\365\365\365\365\365\365\365\367\367\367\367\367\365\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\366\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\365\365\364\364\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\364\363\363\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\364\363\363\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\363\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\362\363\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\361\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\361\361\361\361\361\362\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\362\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\363\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\000\000\000\362\364\364\364\365\366\367\367\367\367\367\367\367\366\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\366\366\366\365\365\363\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\361\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_3_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_3_data
+_title_anim_tile_3_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\364\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\366\363\361\361\361\361\361\361\361\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\367\367\367\365\377\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\365\363\377\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\366\365\367\367\365\362\377\361\361\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\367\367\364\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\366\367\366\363\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\365\365\365\365\365\366\367\367\377\377\377\377\377\377\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\366\366\366\367\367\367\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\365\367\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\363\363\366\365\365\365\365\365\365\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\377\365\365\365\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\366\366\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\365\363\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\365\363\362\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\365\364\362\362\362\362\362\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\366\366\365\364\362\362\362\362\362\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\362\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\365\364\362\362\362\362\362\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\366\366\364\362\362\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\364\366\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\366\366\364\364\366\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\363\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\362\362\362\362\364\366\367\367\367\367\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\362\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\000\000\000\000"
+
+	.section	.data._title_anim_tile_4_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_4_data
+_title_anim_tile_4_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\366\365\363\364\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\367\367\367\366\365\364\362\362\361\361\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\366\367\366\362\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\366\367\366\362\361\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\366\362\377\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\366\362\377\377\361\361\362\362\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\362\377\377\377\362\362\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\364\365\367\367\367\365\363\377\377\362\362\362\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\367\365\364\362\362\362\361\361\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\366\364\362\362\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\365\365\365\365\367\367\367\365\363\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\365\365\365\365\365\365\365\365\366\367\367\366\367\367\367\366\365\366\367\377\377\377\377\377\377\377\377\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\365\365\365\365\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\367\367\367\366\367\365\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\366\366\366\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\365\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\367\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\366\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\365\365\363\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\365\365\364\363\362\362\362\362\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\366\366\365\365\363\363\362\362\362\362\362\362\362\362\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\365\362\362\362\362\362\362\362\362\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\365\362\362\362\361\361\361\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\364\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_5_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_5_data
+_title_anim_tile_5_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\367\367\367\367\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\367\367\367\367\365\362\364\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\362\364\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\365\362\361\361\361\361\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\364\361\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\361\361\361\362\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\366\362\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\365\365\367\367\363\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\365\365\367\367\365\377\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\377\361\361\361\362\362\363\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\366\363\362\377\361\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\366\365\364\362\362\363\362\365\367\367\366\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\365\363\367\367\367\367\367\367\366\365\364\365\367\367\366\365\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\364\367\367\365\367\367\367\367\367\366\367\367\377\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\364\365\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\366\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\367\367\366\366\365\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\365\365\366\367\366\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\363\363\366\366\367\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_6_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_6_data
+_title_anim_tile_6_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\366\365\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\367\367\365\364\362\362\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\367\367\363\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\363\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\361\361\361\361\362\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\365\367\367\367\366\363\377\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\364\365\367\367\367\365\363\377\377\362\362\362\362\362\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\365\363\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\365\362\362\362\362\362\364\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\365\367\367\365\362\363\365\366\367\367\367\367\367\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\365\365\367\367\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\365\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\367\367\367\367\367\365\365\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\366\365\367\367\367\365\366\366\366\365\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\363\363\364\365\365\366\365\365\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\367\367\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\364\365\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\363\362\362\363\365\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\362\362\362\364\365\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\362\362\362\362\363\365\365\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\361\361\361\361\362\362\362\362\363\365\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\362\362\362\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\365\363\362\377\377\361\361\361\361\361\361\361\361\361\361\361\361\362\362\362\364\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\365\363\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\362\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\362\363\363\364\365\365\367\367\367\367\367\367\367\366\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\365\365\365\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_7_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_7_data
+_title_anim_tile_7_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\366\367\367\367\377\377\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\362\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\366\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\365\362\361\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\362\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\366\363\361\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\365\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\365\362\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\364\362\377\361\361\362\362\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\365\363\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\367\367\367\367\367\366\365\363\363\365\367\367\367\365\367\377\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\364\363\363\363\364\367\366\365\367\367\367\366\365\367\367\366\365\365\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\367\377\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\365\365\365\365\365\365\365\365\366\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\365\365\365\365\365\366\366\366\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\365\364\364\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\364\363\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\364\363\365\366\366\366\367\367\367\367\367\367\377\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\377\377\367\367\367\367\367\367\367\367\366\366\366\366\363\362\362\362\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\362\377\361\361\361\361\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\366\364\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\363\365\366\367\367\367\367\367\367\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\365\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\366\366\365\363\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\363\364\364\365\365\366\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\363\367\367\367\366\366\366\365\365\363\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\361\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\364\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_8_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_8_data
+_title_anim_tile_8_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\362\364\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\364\361\361\361\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\364\377\377\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\366\363\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\361\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\362\362\362\364\367\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\366\363\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\365\365\364\362\365\367\367\377\377\377\377\377\377\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\367\367\367\367\367\367\367\367\367\367\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\363\363\363\367\367\365\365\365\365\367\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\363\363\364\365\365\365\365\365\365\365\367\367\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\365\365\365\377\377\377\377\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\377\365\365\365\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\365\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\365\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\362\362\362\364\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\361\361\361\362\362\363\366\366\366\367\367\367\367\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\361\361\361\361\361\361\362\362\363\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\366\366\366\365\365\365\367\367\367\367\367\367\367\366\366\366\365\363\362\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\364\362\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\367\366\366\363\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\363\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\367\367\367\367\367\377\377\377\000\000\000\000\000\000\363\365\365\365\365\366\366\366\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\363\365\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\365\366\367\365\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\367\367\377\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\362\362\362\362\362\365\366\367\367\367\367\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\361\000\000\000\000"
+
+	.section	.data._title_anim_tile_9_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_9_data
+_title_anim_tile_9_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\366\367\367\367\366\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\366\365\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\365\364\362\361\361\361\363\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\365\362\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\366\362\361\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\365\363\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\367\367\367\367\365\363\362\361\361\361\362\362\362\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\364\367\367\367\367\366\364\362\362\362\362\364\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\363\363\363\363\363\365\366\365\367\367\367\365\363\363\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\366\367\367\366\366\367\367\367\365\365\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\365\365\365\365\365\365\365\365\365\367\367\367\367\367\365\365\365\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\365\365\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\365\365\365\364\364\363\362\362\362\362\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\366\366\363\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\366\366\362\362\362\362\362\362\362\362\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\365\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\366\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\362\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_10_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_10_data
+_title_anim_tile_10_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\363\365\365\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\366\363\361\361\361\362\363\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\365\362\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\364\361\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\365\377\361\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\366\363\377\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\363\377\377\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\377\361\362\362\362\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\364\362\362\362\363\363\366\367\366\365\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\366\365\364\363\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\366\364\365\367\367\367\367\367\367\367\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\363\365\367\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\364\365\365\365\365\365\365\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\365\365\366\367\367\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\366\365\365\365\365\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\365\362\362\362\362\362\362\362\363\364\364\364\365\365\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\362\362\362\362\362\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\365\366\366\367\365\366\366\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\364\366\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\364\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\000\000\365\366"
+
+	.section	.data._title_anim_tile_11_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_11_data
+_title_anim_tile_11_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\364\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\366\363\361\361\361\361\361\361\361\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\367\367\367\365\377\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\365\363\377\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\366\365\367\367\365\362\377\361\361\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\367\367\364\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\366\367\366\363\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\365\365\365\365\365\366\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\363\363\366\365\365\365\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\366\364\365\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\362\364\365\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\362\362\362\362\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\362\362\362\362\362\362\364\365\365\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\362\362\362\362\362\362\363\364\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\361\361\361\361\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\377\000\000\000\362\363\363\364\364\365\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\366\365\365\366\363\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_12_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_12_data
+_title_anim_tile_12_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\367\367\367\367\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\367\367\367\367\365\362\364\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\362\364\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\365\362\361\361\361\361\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\364\361\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\361\361\361\362\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\366\362\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\365\365\367\367\363\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\365\365\367\367\365\377\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\377\361\361\361\362\362\363\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\366\363\362\377\361\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\366\365\364\362\362\363\362\365\367\367\366\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\365\363\367\367\367\367\367\367\366\365\364\365\367\367\366\365\377\377\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\364\367\367\365\367\367\367\367\367\366\367\367\377\377\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\377\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\364\365\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\365\365\365\365\365\365\365\365\365\366\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\364\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\363\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\367\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\365\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\367\367\367\367\367\367\367\367\366\366\366\366\364\362\363\365\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\363\362\362\362\362\364\366\366\366\367\367\367\367\367\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\362\362\362\361\361\361\361\362\362\362\364\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\366\366\366\366\364\362\362\362\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\366\366\366\366\365\362\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\366\366\366\365\367\367\367\367\367\367\367\367\366\366\366\364\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\366\366\365\365\365\365\365\367\367\367\367\367\367\366\366\366\363\362\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\367\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\363\363\364\365\365\365\365\365\365\366\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\362\361\361\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\366\366\366\365\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\362\363\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_13_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_13_data
+_title_anim_tile_13_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\365\365\365\365\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\363\362\362\362\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\365\365\367\367\367\365\377\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\366\363\377\377\361\361\361\361\361\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\367\367\365\377\377\361\361\361\362\362\362\362\365\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\365\365\365\365\365\365\367\366\363\377\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\362\362\362\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\367\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\366\367\367\367\367\366\366\366\366\367\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\363\366\367\365\365\365\365\365\366\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\363\363\364\365\365\365\365\365\365\365\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\363\377\377\365\365\365\365\365\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\377\377\377\377\365\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\363\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\363\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\364\362\362\362\362\362\361\362\363\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\363\362\362\362\362\361\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\366\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\362\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\367\366\366\366\364\362\362\362\362\362\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\366\366\362\362\362\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\367\367\367\366\365\362\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\365\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\365\366\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\362\362\362\362\362\365\366\367\367\367\367\367\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_14_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_14_data
+_title_anim_tile_14_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\366\365\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\367\367\365\364\362\362\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\367\367\363\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\363\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\365\367\367\367\366\363\377\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\364\365\367\367\367\365\363\377\377\362\362\362\362\362\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\365\363\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\365\362\362\362\362\362\364\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\365\367\367\365\362\363\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\365\365\367\367\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\365\365\365\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\367\367\367\367\367\365\366\365\365\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\366\365\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\364\366\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\366\367\367\367\367\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\364\366\367\367\367\367\367\367\367\367\367\367\367\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\366\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\365\364\363\362\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\365\364\363\362\362\362\362\362\362\362\363\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\366\366\366\365\365\363\363\362\362\362\362\362\362\361\361\361\361\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\363\362\362\362\362\362\362\362\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\366\366\362\362\362\362\362\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_15_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_15_data
+_title_anim_tile_15_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\362\364\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\364\361\361\361\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\364\377\377\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\366\363\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\362\363\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\362\362\362\364\366\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\366\363\362\362\362\362\362\364\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\365\365\364\362\365\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\367\367\366\367\367\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\363\363\363\367\367\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\363\363\364\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\364\364\365\365\365\366\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\363\364\364\365\365\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\362\362\362\362\362\362\362\362\362\362\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\361\361\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\365\366\366\367\366\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\361\000\000\000\000"
+
+	.section	.data._title_anim_tile_16_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_16_data
+_title_anim_tile_16_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\364\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\366\367\367\365\362\362\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\365\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\363\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\363\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\367\367\367\366\362\377\361\361\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\365\364\367\367\367\365\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\364\364\366\367\367\367\365\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\364\377\377\362\362\362\362\362\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\366\367\366\364\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\365\362\363\365\365\366\366\367\367\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\366\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\365\365\365\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\365\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\364\363\363\363\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\364\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\362\362\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\362\362\362\362\362\363\364\365\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\361\361\361\361\362\362\362\362\362\363\365\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\361\361\361\361\361\361\361\361\362\362\362\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\361\361\361\361\361\361\361\361\361\361\361\361\362\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\366\366\367\367\377\377\377\377\377\377\377\377\000\000\000\362\363\363\364\364\365\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\366\365\365\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_17_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_17_data
+_title_anim_tile_17_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\366\367\367\367\366\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\366\365\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\365\364\362\361\361\361\363\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\365\362\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\366\362\361\361\361\361\362\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\361\361\362\362\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\365\363\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\367\367\367\367\365\363\362\361\361\361\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\364\367\367\367\367\366\364\362\362\362\362\364\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\363\363\363\363\363\365\366\365\367\367\367\365\363\363\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\366\367\367\366\366\367\367\367\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\365\365\365\365\365\365\365\365\365\367\367\367\367\367\365\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\366\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\365\365\364\364\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\364\363\363\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\364\363\363\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\363\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\362\363\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\361\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\361\361\361\361\361\361\361\362\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\362\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\363\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\000\000\000\362\364\364\364\365\366\367\367\367\367\367\367\367\366\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\366\366\366\365\365\363\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\361\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_18_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_18_data
+_title_anim_tile_18_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\364\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\366\363\361\361\361\361\361\361\361\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\367\367\367\365\377\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\365\363\377\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\366\365\367\367\365\362\377\361\361\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\367\367\364\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\366\367\366\363\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\365\365\365\365\365\366\367\367\377\377\377\377\377\377\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\366\366\366\367\367\367\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\365\367\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\363\363\366\365\365\365\365\365\365\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\377\365\365\365\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\366\366\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\365\363\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\365\363\362\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\365\364\362\362\362\362\362\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\366\366\365\364\362\362\362\362\362\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\362\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\365\364\362\362\362\362\362\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\366\366\364\362\362\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\364\366\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\366\366\364\364\366\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\363\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\362\364\366\366\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\362\362\362\362\364\366\367\367\367\367\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\362\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\000\000\000\000"
+
+	.section	.data._title_anim_tile_19_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_19_data
+_title_anim_tile_19_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\366\365\363\364\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\367\367\367\366\365\364\362\362\361\361\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\366\367\366\362\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\366\367\366\362\361\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\366\362\377\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\366\362\377\377\361\361\362\362\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\362\377\377\377\362\362\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\364\365\367\367\367\365\363\377\377\362\362\362\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\367\365\364\362\362\362\361\361\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\366\364\362\362\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\365\365\365\365\367\367\367\365\363\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\365\365\365\365\365\365\365\365\366\367\367\366\367\367\367\366\365\366\367\377\377\377\377\377\377\377\377\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\365\365\365\365\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\367\367\367\366\367\365\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\366\366\366\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\365\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\367\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\366\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\365\365\363\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\365\365\364\363\362\362\362\362\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\366\366\365\365\363\363\362\362\362\362\362\362\362\362\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\365\362\362\362\362\362\362\362\362\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\365\362\362\362\361\361\361\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\364\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_20_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_20_data
+_title_anim_tile_20_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\367\367\367\367\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\367\367\367\367\365\362\364\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\362\364\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\365\362\361\361\361\361\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\364\361\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\361\361\361\362\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\366\362\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\365\365\367\367\363\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\365\365\367\367\365\377\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\377\361\361\361\362\362\363\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\366\363\362\377\361\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\366\365\364\362\362\363\362\365\367\367\366\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\365\363\367\367\367\367\367\367\366\365\364\365\367\367\366\365\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\364\367\367\365\367\367\367\367\367\366\367\367\377\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\364\365\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\366\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\367\367\366\366\365\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\365\365\366\367\366\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_21_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_21_data
+_title_anim_tile_21_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\366\365\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\367\367\365\364\362\362\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\367\367\363\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\363\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\361\361\361\361\362\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\365\367\367\367\366\363\377\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\364\365\367\367\367\365\363\377\377\362\362\362\362\362\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\365\363\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\365\362\362\362\362\362\364\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\365\367\367\365\362\363\365\366\367\367\367\367\367\377\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\365\365\367\367\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\365\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\367\367\367\367\367\365\365\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\366\365\367\367\367\365\366\366\366\365\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\363\363\364\365\365\366\365\365\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\367\367\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\364\365\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\363\362\362\363\365\365\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\362\362\362\364\365\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\362\362\362\362\363\365\365\366\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\366\364\362\362\361\361\361\361\361\361\361\362\362\362\362\363\365\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\362\362\362\362\362\364\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\365\363\362\377\377\361\361\361\361\361\361\361\361\361\361\361\361\362\362\362\364\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\365\363\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\362\362\363\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\362\363\363\364\365\365\367\367\367\367\367\367\367\366\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\365\365\365\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_22_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_22_data
+_title_anim_tile_22_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\366\367\367\367\377\377\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\362\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\366\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\365\362\361\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\362\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\366\363\361\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\365\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\365\362\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\366\364\362\377\361\361\362\362\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\365\363\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\367\367\367\367\367\366\365\363\363\365\367\367\367\365\367\377\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\364\363\363\363\364\367\366\365\367\367\367\366\365\367\367\366\365\365\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\367\377\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\365\365\365\365\365\365\365\365\366\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\365\365\365\365\365\366\366\366\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\365\364\364\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\364\363\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\364\363\365\366\366\366\367\367\367\367\367\367\377\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\377\377\367\367\367\367\367\367\367\367\366\366\366\366\363\362\362\362\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\362\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\366\366\366\365\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\364\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\366\366\366\364\362\362\362\377\361\361\361\361\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\367\367\367\367\367\366\366\366\366\364\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\362\363\365\366\367\367\367\367\367\367\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\365\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\367\367\367\367\367\366\366\365\363\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\363\364\364\365\365\366\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\363\367\367\367\366\366\366\365\365\363\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\361\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\364\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_23_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_23_data
+_title_anim_tile_23_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\362\364\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\367\367\364\361\361\361\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\364\377\377\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\366\363\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\361\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\362\362\362\364\367\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\366\363\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\365\365\364\362\365\367\367\377\377\377\377\377\377\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\367\367\367\367\367\367\367\367\367\367\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\363\363\363\367\367\365\365\365\365\367\367\367\367\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\363\363\364\365\365\365\365\365\365\365\367\367\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\365\365\365\377\377\377\377\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\377\365\365\365\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\365\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\365\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\362\362\362\364\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\361\361\361\362\362\363\366\366\366\367\367\367\367\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\361\361\361\361\361\361\362\362\363\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\365\363\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\366\366\366\365\365\365\367\367\367\367\367\367\367\366\366\366\365\363\362\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\366\366\364\362\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\367\366\366\363\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\363\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\367\367\367\367\367\377\377\377\000\000\000\000\000\000\363\365\365\365\365\366\366\366\367\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\363\365\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\365\366\367\365\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\367\367\377\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\362\362\362\362\362\365\366\367\367\367\367\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\361\000\000\000\000"
+
+	.section	.data._title_anim_tile_24_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_24_data
+_title_anim_tile_24_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\366\367\367\367\366\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\366\365\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\365\364\362\361\361\361\363\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\365\362\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\366\362\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\366\366\367\366\362\361\361\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\366\366\367\366\362\361\361\361\361\361\361\361\361\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\364\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\365\363\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\365\367\367\367\367\365\363\362\361\361\361\362\362\362\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\363\363\364\367\367\367\367\366\364\362\362\362\362\364\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\363\363\363\363\363\365\366\365\367\367\367\365\363\363\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\364\365\365\365\365\365\366\367\367\366\366\367\367\367\365\365\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\365\365\365\365\365\365\365\365\365\367\367\367\367\367\365\365\365\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\365\365\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\365\365\365\364\364\363\362\362\362\362\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\366\366\363\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\366\366\362\362\362\362\362\362\362\362\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\365\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\366\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\362\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
+
+	.section	.data._title_anim_tile_25_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_25_data
+_title_anim_tile_25_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\366\366\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\362\363\365\365\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\366\363\361\361\361\362\363\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\365\362\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\364\361\361\361\361\361\361\361\361\361\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\365\377\361\361\361\361\361\361\361\361\363\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\366\363\377\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\365\362\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\363\377\377\361\361\361\362\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\377\361\362\362\362\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\367\367\366\365\364\362\362\362\363\363\366\367\366\365\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\367\367\366\365\364\363\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\366\364\365\367\367\367\367\367\367\367\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\363\365\367\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\364\365\365\365\365\365\365\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\377\377\377\377\365\365\366\367\367\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\366\365\365\365\365\366\366\366\366\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\365\362\362\362\362\362\362\362\363\364\364\364\365\365\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\362\362\362\362\362\362\362\362\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\362\362\362\362\362\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\377\377\377\361\361\361\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\363\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\365\367\367\367\365\366\366\367\365\366\366\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\366\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\364\366\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\364\365\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\000\000\365\366"
+
+	.section	.data._title_anim_tile_26_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_26_data
+_title_anim_tile_26_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\364\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\366\363\361\361\361\361\361\361\361\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\365\367\367\367\365\377\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\367\367\367\365\363\377\377\361\361\361\361\361\362\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\365\366\365\367\367\365\362\377\361\361\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\367\367\364\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\366\367\366\363\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\365\365\365\365\365\366\367\367\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\367\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\365\365\367\367\366\365\365\365\365\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\365\364\363\363\363\366\365\365\365\365\365\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\363\363\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\366\366\364\365\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\362\364\365\365\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\362\362\362\362\362\362\362\363\364\365\366\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\361\361\361\362\362\362\362\362\362\364\365\365\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\362\361\361\361\361\361\361\361\362\362\362\362\362\362\363\364\366\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\361\361\361\361\361\361\361\361\361\361\361\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\362\377\361\361\361\361\361\361\361\361\361\361\361\362\361\362\362\364\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\366\366\366\363\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\377\000\000\000\362\363\363\364\364\365\367\367\367\367\367\367\367\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\366\367\367\367\366\366\366\365\365\366\363\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\363\365\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\363\366\366\367\367\377\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_27_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_27_data
+_title_anim_tile_27_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\367\367\367\367\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\367\367\367\367\365\362\364\365\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\362\364\365\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\365\362\361\361\361\361\361\362\363\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\365\362\361\361\361\361\361\361\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\367\367\367\364\361\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\367\367\365\377\361\361\361\362\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\366\367\366\362\377\377\361\361\361\361\361\361\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\365\365\367\367\363\377\377\361\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\365\365\367\367\365\377\377\361\361\361\361\361\361\362\363\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\366\367\365\362\377\377\361\361\361\362\362\363\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\366\363\362\377\361\362\362\363\363\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\366\365\364\362\362\363\362\365\367\367\366\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\365\363\367\367\367\367\367\367\366\365\364\365\367\367\366\365\377\377\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\364\367\367\365\367\367\367\367\367\366\367\367\377\377\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\363\363\363\363\363\364\365\365\365\365\365\366\367\367\367\367\377\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\364\365\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\365\365\365\365\365\365\365\365\365\366\367\367\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\364\377\377\366\366\366\366\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\363\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\367\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\365\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\367\367\367\367\367\367\367\367\366\366\366\366\364\362\363\365\366\366\366\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\363\362\362\362\362\364\366\366\366\367\367\367\367\367\377\377\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\365\362\362\362\361\361\361\361\362\362\362\364\366\366\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\366\366\366\366\364\362\362\362\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\365\363\362\362\362\361\361\361\361\361\361\361\361\361\362\362\362\365\366\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\366\366\366\366\365\362\362\362\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\366\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\365\366\366\366\365\367\367\367\367\367\367\367\367\366\366\366\364\362\362\362\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\363\365\366\366\366\367\367\367\367\367\367\377\377\377\377\377\377\366\366\365\365\365\365\365\367\367\367\367\367\367\366\366\366\363\362\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\367\366\365\362\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\363\363\364\365\365\365\365\365\365\366\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\366\366\366\365\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\365\366\367\367\367\377\377\377\377\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\362\364\366\367\367\367\377\377\377\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\362\363\366\367\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\365\366\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_28_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_28_data
+_title_anim_tile_28_data:
+	.ascii	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\365\365\365\365\365\365\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\366\363\362\362\362\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\367\367\367\367\367\365\362\361\361\361\361\361\361\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\364\361\361\361\361\361\361\361\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\365\362\361\361\361\361\361\361\361\361\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\365\365\367\367\367\365\377\377\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\365\367\367\367\364\377\377\361\361\361\361\361\361\361\361\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\366\363\377\377\361\361\361\361\361\362\362\364\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\367\367\365\377\377\361\361\361\362\362\362\362\365\367\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\365\365\365\365\365\365\367\366\363\377\377\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\365\362\377\362\362\362\362\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\364\362\362\362\362\362\363\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\366\365\365\365\365\365\365\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\367\366\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\367\367\367\366\367\367\367\367\366\366\366\366\367\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\363\366\367\365\365\365\365\365\366\367\367\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\364\363\363\363\363\364\365\365\365\365\365\365\365\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\363\363\363\377\377\365\365\365\365\365\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\363\377\377\377\377\377\365\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\377\377\377\367\367\367\367\367\367\367\367\367\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\363\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\363\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\364\362\362\362\362\362\361\362\363\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\367\367\367\367\367\367\367\366\366\366\366\366\364\363\362\362\362\362\361\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\366\367\367\367\367\367\367\366\366\366\366\366\364\362\362\362\362\362\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\377\377\377\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\367\366\366\366\364\362\362\362\362\362\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\365\367\367\367\367\366\366\362\362\362\362\362\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\366\366\367\367\367\367\366\365\362\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\365\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\366\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\365\366\366\366\366\366\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\364\366\366\365\364\365\366\367\366\366\365\362\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\363\000\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\361\361\361\361\361\362\362\362\362\362\365\366\367\367\367\367\367\377\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\362\362\362\362\362\365\366\367\367\367\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\361\363\365\367\367\377\377\377\377\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362"
+	.zero	14
+
+	.section	.data._title_anim_tile_29_data,"aw",@progbits
+	.balign	1
+	.globl	_title_anim_tile_29_data
+_title_anim_tile_29_data:
+	.asciz	"7,\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\377\377\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\367\367\367\367\367\367\367\367\366\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\366\367\367\367\367\367\366\365\364\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\367\367\365\364\362\362\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\365\365\365\366\367\367\363\361\361\361\361\361\361\362\365\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\367\367\367\367\363\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\366\367\367\367\367\367\363\361\361\361\361\361\361\361\361\362\365\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\361\361\361\361\361\361\361\361\362\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\361\361\361\361\361\362\362\362\365\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\366\362\377\377\361\361\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\365\367\367\367\366\363\377\377\377\362\362\362\362\362\362\366\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\365\364\364\365\367\367\367\365\363\377\377\362\362\362\362\362\362\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\367\367\367\367\365\363\362\362\362\362\362\362\364\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\364\364\365\365\365\367\367\365\362\362\362\362\362\364\365\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\364\364\364\365\365\365\365\365\365\367\367\365\362\363\365\366\367\367\367\367\367\377\377\377\377\377\377\377\377\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\364\365\365\365\365\365\365\365\365\365\367\367\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\367\367\367\367\367\366\365\365\365\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\366\366\367\367\367\367\367\365\366\365\365\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\366\365\367\367\367\367\367\367\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\366\364\363\364\366\367\367\367\367\367\367\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\364\363\363\366\367\367\367\367\367\367\367\367\367\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\363\364\366\367\367\367\367\367\367\367\367\367\367\367\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\366\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\366\366\365\365\365\367\367\367\367\367\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\365\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\365\365\365\365\365\365\367\367\367\367\367\367\367\366\366\366\366\366\366\366\366\366\365\364\363\362\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\367\366\366\366\366\366\366\366\365\364\363\362\362\362\362\362\362\362\363\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\365\365\365\365\367\367\367\366\366\366\365\365\363\363\362\362\362\362\362\362\361\361\361\361\362\363\366\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\365\365\365\365\366\367\367\367\367\367\366\366\363\362\362\362\362\362\362\362\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\366\366\367\367\367\367\367\367\367\366\366\362\362\362\362\362\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\367\366\365\362\362\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\367\367\367\377\377\377\377\377\377\377\377\377\377\377\377\367\367\367\367\367\367\367\367\367\366\366\365\362\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\364\366\366\367\367\367\367\367\367\367\377\377\377\000\000\000\000\000\000\000\377\377\367\367\367\367\367\367\367\367\367\366\366\364\362\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\364\366\366\367\367\367\367\367\367\367\377\377\000\000\000\000\000\000\000\000\000\365\367\367\366\365\365\366\367\367\366\366\363\362\377\377\377\377\377\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\362\362\365\366\366\367\367\367\367\367\367\377\377\376\376\000\000\365\364\364\364\000\362\364\361\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\361\361\361\361\361\361\361\361\361\362\362\365\366\367\367\367\367\367\367\377\377\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\361\361\361\361\361\361\361\361\362\363\366\366\367\367\367\367\367\377\377\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\361\362\361\365\366\367\367\367\367\367\367\377\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\362\363\363\365\365"
 
 	.section	.rodata._.str,"a",@progbits
 	.balign	1
@@ -6799,11 +6424,17 @@ _.str:
 _seed:
 	.zero	3
 
-	.section	.data._game8,"aw",@progbits
+	.section	.data._selection_x,"aw",@progbits
 	.balign	1
-	.globl	_game8
-_game8:
-	.ascii	"\000\000\377\377\t|Pw\000<\000`V\222\333\222"
+	.globl	_selection_x
+_selection_x:
+	db	7                               ; 0x7
+
+	.section	.data._selection_y,"aw",@progbits
+	.balign	1
+	.globl	_selection_y
+_selection_y:
+	db	7                               ; 0x7
 
 	.section	.rodata._.str.11,"a",@progbits
 	.balign	1
@@ -6919,6 +6550,30 @@ __ZZ15concurrent_tickRN7tinystl13unordered_mapIjhNS_9allocatorEEEE15live_wire_ti
 _tilemap_buffer:
 	.zero	16384
 
+	.section	.bss._x,"aw",@nobits
+	.balign	1
+	.globl	_x
+_x:
+	.zero	3
+
+	.section	.bss._y,"aw",@nobits
+	.balign	1
+	.globl	_y
+_y:
+	.zero	3
+
+	.section	.data._titlep,"aw",@progbits
+	.balign	1
+	.globl	_titlep
+_titlep:
+	.ascii	"\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\245\224\347\234)\245k-\255\265\357\275R\312\000@!PcP\306T\347TJY\215\331"
+
+	.section	.data._game8,"aw",@progbits
+	.balign	1
+	.globl	_game8
+_game8:
+	.ascii	"\000\000\377\377\t|Pw\000<\000`V\222\333\222\000\000\300f\300f\300f`\377\307\031*#R\312\265V"
+
 	.section	.data._gameTiles_tiles_data,"aw",@progbits
 	.balign	1
 	.globl	_gameTiles_tiles_data
@@ -6956,18 +6611,51 @@ _gameTiles_tiles_data:
 	d24	_gameTiles_tile_30_data
 	d24	_gameTiles_tile_31_data
 
-	.section	.bss._x,"aw",@nobits
+	.section	.data._title_anim_tiles_data,"aw",@progbits
 	.balign	1
-	.globl	_x
-_x:
-	.zero	3
+	.globl	_title_anim_tiles_data
+_title_anim_tiles_data:
+	d24	_title_anim_tile_0_data
+	d24	_title_anim_tile_1_data
+	d24	_title_anim_tile_2_data
+	d24	_title_anim_tile_3_data
+	d24	_title_anim_tile_4_data
+	d24	_title_anim_tile_5_data
+	d24	_title_anim_tile_6_data
+	d24	_title_anim_tile_7_data
+	d24	_title_anim_tile_8_data
+	d24	_title_anim_tile_9_data
+	d24	_title_anim_tile_10_data
+	d24	_title_anim_tile_11_data
+	d24	_title_anim_tile_12_data
+	d24	_title_anim_tile_13_data
+	d24	_title_anim_tile_14_data
+	d24	_title_anim_tile_15_data
+	d24	_title_anim_tile_16_data
+	d24	_title_anim_tile_17_data
+	d24	_title_anim_tile_18_data
+	d24	_title_anim_tile_19_data
+	d24	_title_anim_tile_20_data
+	d24	_title_anim_tile_21_data
+	d24	_title_anim_tile_22_data
+	d24	_title_anim_tile_23_data
+	d24	_title_anim_tile_24_data
+	d24	_title_anim_tile_25_data
+	d24	_title_anim_tile_26_data
+	d24	_title_anim_tile_27_data
+	d24	_title_anim_tile_28_data
+	d24	_title_anim_tile_29_data
 
-	.section	.bss._y,"aw",@nobits
+	.section	.data._title_static_data,"aw",@progbits
 	.balign	1
-	.globl	_y
-_y:
-	.zero	3
+	.globl	_title_static_data
+_title_static_data:
+	.ascii	"\2304\377\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\363\365\364\364\363\361\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\364\376\376\376\376\376\376\376\376\376\376\365\365\365\362\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\364\367\367\367\367\367\367\367\367\367\367\367\376\376\376\376\376\376\376\376\376\365\364\000\000\361\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\364\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\375\000\000\363\376\376\376\376\376\365\365\365\363\363\363\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\375\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\375\000\000\363\367\367\367\367\367\367\367\376\376\376\376\376\376\376\376\375\375\365\364\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\375\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\374\000\000\363\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\376\363\000\363\376\376\376\376\376\365\364\364\364\361\361\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\374\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\370\000\000\370\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\363\000\363\367\367\367\367\367\376\376\376\376\376\376\376\376\376\376\365\365\361\000\362\362\362\000\000\000\000\377\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\374\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\370\000\000\370\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\363\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\376\376\376\376\376\000\000\000\000\000\000\361\361\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\374\376\376\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\370\000\000\370\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\000\000\363\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\376\367\367\367\376\000\000\000\000\000\000\363\376\376\376\376\000\000\365\364\364\364\000\377\377\377\000\000\000\000\000\000\000\361\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\370\370\370\373\375\375\375\375\376\367\367\367\367\367\376\367\367\367\367\367\367\367\363\000\000\370\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\000\000\363\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\376\367\367\367\376\000\000\000\000\000\000\363\367\367\367\367\000\361\376\367\376\376\000\000\000\000\000\361\375\364\364\364\000\000\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\373\367\367\367\367\367\375\370\374\375\375\375\375\376\363\000\000\370\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\000\000\363\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\375\367\367\367\376\000\000\000\000\000\000\363\367\367\367\366\000\361\376\367\367\367\000\000\000\000\000\362\376\367\376\376\000\363\376\376\376\376\375\365\365\364\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\370\367\367\367\367\367\370\000\000\000\000\000\000\362\000\000\000\370\367\367\367\367\376\375\375\375\376\376\376\376\376\376\376\376\376\367\376\000\000\362\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\367\376\361\000\375\367\367\367\376\000\000\000\000\000\000\363\367\367\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\376\365\000\376\376\375\365\365\365\362\362\362\000\000\000\000\000\000\000\000\361\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\371\367\367\367\367\367\370\000\000\000\000\000\000\000\000\000\000\370\367\367\367\367\376\361\000\000\361\361\361\361\370\370\370\370\370\374\371\000\000\362\367\367\367\367\376\376\376\376\367\367\367\367\367\367\367\367\376\361\000\375\367\367\367\376\000\000\000\000\000\000\363\367\367\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\376\000\363\367\367\367\367\367\367\367\367\367\367\366\000\365\367\367\367\367\367\367\376\376\376\376\376\000\364\365\364\363\363\362\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\375\367\367\367\367\367\370\000\000\000\000\000\000\000\000\000\000\371\367\367\367\367\376\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\362\367\367\367\367\375\363\363\370\370\370\370\375\375\375\375\376\376\361\000\375\367\367\367\376\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\000\000\000\000\000\000\367\367\367\367\000\363\367\367\367\367\367\367\367\367\367\367\365\000\365\367\367\367\367\367\367\367\367\367\367\367\000\365\367\367\367\376\376\376\376\376\375\375\000\363\364\364\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\375\367\367\367\367\366\370\000\000\000\000\000\000\000\000\000\000\375\367\367\367\367\376\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\367\367\367\367\371\000\000\000\000\000\000\000\000\000\000\000\362\000\000\374\367\367\367\376\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\375\375\375\000\000\000\366\367\367\367\000\362\367\367\367\367\367\367\367\367\367\367\365\000\365\367\367\367\367\367\367\367\367\367\367\367\000\365\367\367\367\367\367\367\367\367\367\367\000\365\367\376\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\375\367\367\367\367\366\370\000\377\377\377\377\377\000\000\000\000\374\367\367\367\367\376\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\367\367\367\367\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\374\367\367\367\376\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\367\367\367\361\000\000\366\367\367\367\000\362\367\367\367\367\367\367\367\367\367\367\365\000\365\367\367\367\367\367\367\367\367\367\367\367\000\365\367\367\367\367\367\367\367\367\367\367\000\365\367\367\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\375\367\367\367\367\366\370\000\377\377\377\377\377\000\000\000\000\374\367\367\367\367\376\000\000\377\000\000\000\000\000\000\000\000\000\000\000\000\000\370\367\367\367\367\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\374\367\367\367\376\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\367\367\367\361\000\000\366\367\367\366\000\362\376\376\376\376\367\367\367\367\367\367\365\000\365\367\367\367\367\367\367\367\367\367\367\367\000\365\367\367\367\367\367\367\367\367\367\367\000\365\367\367\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\375\366\366\366\366\366\362\000\377\377\377\377\377\000\000\000\000\375\367\367\367\367\376\000\000\377\377\377\377\377\377\377\377\377\000\000\000\000\000\370\367\367\367\367\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\371\367\367\367\375\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\367\367\367\361\000\000\366\367\367\366\000\000\000\362\370\373\367\367\367\374\371\371\370\000\365\367\367\367\376\367\367\367\367\367\367\367\000\370\367\367\367\367\367\367\367\367\367\367\000\364\367\367\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\361\375\366\366\366\366\366\362\000\377\377\377\377\377\000\000\000\000\375\366\366\366\366\375\000\000\000\000\000\000\000\000\377\377\377\000\000\000\000\000\370\367\367\367\367\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\371\367\367\367\375\000\000\000\000\000\000\362\367\367\367\366\000\361\376\367\367\367\367\367\367\361\000\000\366\367\367\366\000\000\000\000\000\370\367\367\367\362\000\000\000\000\370\367\367\366\362\362\370\370\370\370\370\375\000\370\367\367\376\376\367\367\367\367\367\367\362\364\367\367\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\362\375\366\366\366\366\375\362\000\377\377\377\377\377\000\000\000\000\374\366\366\366\366\374\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\366\367\367\367\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\371\367\367\367\375\000\000\000\000\000\000\362\367\367\367\365\000\361\376\367\367\367\367\367\367\361\000\000\366\367\367\366\000\000\000\000\000\370\367\367\367\362\000\000\000\000\370\367\367\366\000\000\000\000\000\000\000\000\000\362\367\367\376\362\362\370\370\366\367\367\363\364\367\367\364\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\362\375\366\366\366\366\375\362\000\377\377\377\377\377\000\000\000\000\374\366\366\366\366\374\370\362\362\362\362\362\361\000\000\000\000\000\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\367\375\000\000\000\000\000\000\362\367\367\367\365\000\361\376\367\367\367\367\367\366\374\374\374\375\367\367\366\000\000\000\000\000\362\367\367\367\362\000\000\000\000\370\367\367\366\000\000\000\000\000\000\000\000\000\362\367\367\366\000\000\000\000\375\367\367\363\370\367\367\370\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\362\375\366\366\366\366\375\362\000\377\377\377\377\377\000\000\000\361\374\366\366\366\366\375\375\375\375\375\374\374\374\373\373\373\373\361\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\375\000\000\000\000\000\000\362\366\366\366\365\000\000\376\366\367\367\367\367\367\366\367\367\367\367\367\366\361\000\000\000\000\362\367\367\367\362\000\000\000\000\370\367\367\366\000\000\000\000\000\000\000\000\000\362\367\367\366\000\000\000\000\370\367\367\363\361\367\367\365\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\362\366\366\366\366\366\374\362\000\377\377\377\377\377\000\000\000\361\375\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\374\361\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\375\370\370\370\362\361\361\362\366\366\366\375\361\000\375\366\366\366\366\366\366\366\366\366\366\366\366\366\362\000\000\000\000\362\366\367\366\362\000\000\000\000\362\367\367\366\361\000\000\000\000\000\000\000\000\362\367\367\366\000\000\000\000\364\367\367\363\361\367\367\365\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\362\366\366\366\366\366\373\000\000\377\377\377\377\377\000\000\000\361\374\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\371\000\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\375\375\375\375\374\374\374\366\366\366\375\361\000\375\366\366\366\370\370\370\370\366\366\366\366\366\366\362\000\000\000\000\362\366\366\366\370\000\000\000\000\362\366\366\366\361\361\000\000\000\000\000\000\000\362\366\367\366\000\000\000\000\364\367\367\362\361\366\367\365\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\366\366\366\366\371\000\000\377\377\377\377\377\000\000\000\361\375\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\370\000\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\366\366\366\366\366\366\366\366\366\366\375\361\000\375\366\366\366\362\000\000\365\366\366\366\366\366\366\361\000\000\000\000\362\366\366\366\370\000\000\000\000\362\366\366\366\361\000\000\000\000\000\000\000\000\362\366\366\366\000\000\000\000\364\366\366\370\361\366\366\365\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\366\366\366\366\371\000\000\377\377\377\377\377\000\000\000\361\365\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\370\000\000\000\000\000\370\366\366\366\366\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\366\366\366\366\366\366\366\366\366\366\375\000\000\375\366\366\366\362\000\000\364\366\366\366\366\366\366\361\000\000\000\000\362\366\366\366\370\000\000\000\000\362\366\366\366\361\000\000\000\000\000\000\000\000\362\366\366\366\370\370\370\362\370\366\366\370\361\366\366\365\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\366\366\366\366\372\000\000\377\377\377\377\377\000\000\000\361\365\366\366\366\366\366\366\366\366\366\366\366\366\366\366\366\370\000\000\000\000\000\370\366\366\366\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\366\366\366\366\366\366\366\366\366\366\375\000\000\375\366\366\366\362\000\000\364\366\366\366\366\366\366\361\000\000\000\000\362\366\366\366\370\000\000\000\000\362\366\366\366\361\000\000\000\000\000\000\000\000\000\365\366\366\366\366\366\366\366\366\366\365\361\375\366\375\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\365\365\365\365\372\000\000\377\377\377\377\377\000\000\000\361\365\365\365\365\365\365\365\365\366\366\366\366\366\366\366\366\370\000\000\000\000\000\371\366\366\366\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\366\366\366\366\366\366\366\366\366\366\374\000\000\374\366\366\365\362\000\000\364\366\366\366\366\366\365\361\000\000\000\000\362\365\366\366\370\000\000\000\000\362\366\366\366\361\000\000\000\000\000\000\000\000\000\365\366\366\366\366\366\366\366\366\366\365\000\365\366\366\000\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\365\365\365\365\371\000\000\377\377\377\377\377\000\000\000\362\365\365\365\365\365\373\373\373\373\373\373\373\373\370\370\370\371\000\000\000\000\000\371\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\366\366\366\366\366\366\366\366\366\366\366\366\366\366\374\000\000\374\366\366\365\362\000\000\370\373\373\374\366\366\365\361\000\000\000\000\361\365\366\366\370\000\000\000\000\362\365\366\366\361\000\000\000\000\000\000\000\000\000\365\366\366\366\366\366\366\366\366\366\364\000\365\366\366\000\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\365\365\365\365\370\000\000\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\361\361\370\370\370\370\370\370\370\370\370\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\365\371\371\371\371\371\371\371\365\365\365\370\000\000\370\365\365\365\362\000\000\000\361\361\370\365\365\365\361\000\000\000\000\361\365\366\366\363\000\000\000\000\361\365\366\365\361\000\000\000\000\000\000\000\000\000\365\366\366\366\366\366\366\366\366\366\364\000\365\366\365\000\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\371\365\365\365\365\365\370\000\000\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\371\362\362\362\362\362\362\370\365\365\365\370\000\000\365\365\365\365\362\000\000\000\000\000\370\365\365\365\361\000\000\000\000\361\365\365\365\363\000\000\000\000\361\365\365\365\361\000\000\000\000\000\000\000\000\000\365\365\365\365\365\366\366\366\366\366\364\000\365\366\365\000\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\371\365\365\365\365\365\370\000\000\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\362\365\365\365\370\000\000\364\365\365\365\362\000\000\000\000\000\363\365\365\365\361\000\000\000\000\361\365\365\365\363\000\000\000\000\361\365\365\365\362\000\000\000\000\000\000\000\000\000\370\365\365\371\371\371\371\371\365\365\371\000\365\365\365\361\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\371\365\365\365\365\365\370\000\000\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\000\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\362\365\365\365\370\000\000\364\365\365\365\362\000\000\000\000\000\363\365\365\365\361\000\000\000\000\361\365\365\365\363\000\000\000\000\361\365\365\365\370\362\000\000\000\000\000\000\000\000\370\365\365\362\000\000\000\361\365\365\365\000\370\365\365\362\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\365\365\365\365\370\000\000\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\000\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\362\000\000\000\000\000\363\365\365\365\361\000\000\000\000\000\365\365\365\363\000\000\000\000\000\365\365\365\370\000\000\000\000\000\000\000\000\000\370\365\365\370\000\000\000\361\365\365\365\000\363\365\365\362\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\370\365\365\365\365\365\370\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\365\370\000\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\362\000\000\000\000\000\363\365\365\365\361\000\000\000\000\000\365\365\365\370\000\000\000\000\000\365\365\365\370\000\000\000\000\000\000\000\000\000\363\365\365\370\000\000\000\000\365\365\365\000\363\365\365\362\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\361\370\365\365\365\365\365\370\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\370\370\000\000\377\377\377\377\377\377\377\377\377\000\000\000\000\000\370\365\365\365\365\370\000\377\377\377\377\377\377\377\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\362\000\000\000\000\000\363\365\365\365\361\000\000\000\000\000\365\365\365\370\000\000\000\000\000\365\365\365\362\000\000\000\000\000\000\000\000\000\363\365\365\363\000\000\000\000\364\365\365\000\363\365\365\362\000\377\377\377\377\377\377\377\377\377\377\377\377\000\000\361\371\365\365\365\365\365\362\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\370\362\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\365\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\361\000\000\000\000\000\363\365\365\365\361\000\000\000\000\000\365\365\365\370\000\000\000\000\000\365\365\365\362\000\000\000\000\000\000\000\000\000\363\365\365\363\000\000\000\000\364\365\365\000\362\365\365\362\000\000\000\000\000\000\377\377\377\377\377\377\377\000\000\361\370\365\365\365\365\365\362\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\370\362\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\365\370\000\000\000\000\000\000\000\000\000\000\000\000\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\361\000\000\000\000\000\363\365\365\365\361\000\000\000\000\000\364\365\365\370\000\000\000\000\000\365\365\365\362\000\000\000\000\000\000\000\000\000\363\365\365\362\000\000\000\000\364\365\365\361\370\365\365\370\000\000\000\000\000\000\000\377\377\377\377\377\377\000\000\361\370\365\365\365\365\370\362\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\370\371\371\371\371\371\371\371\371\371\371\371\371\371\371\361\000\000\370\365\365\365\365\371\371\371\371\371\371\371\371\371\371\371\371\370\000\000\370\365\365\365\370\000\000\000\000\000\000\361\365\365\365\370\000\000\364\365\365\365\361\000\000\000\000\000\362\365\365\365\370\000\370\371\371\371\365\365\365\370\371\371\371\361\000\370\365\365\370\371\371\371\371\371\371\371\370\000\370\365\365\362\000\000\000\000\364\365\365\361\370\365\365\370\371\371\371\371\371\361\000\377\377\377\377\377\000\000\000\361\370\365\365\365\365\370\362\000\377\377\377\377\377\000\000\000\000\370\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\364\362\000\000\370\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\365\370\000\000\370\365\365\365\370\000\000\000\000\000\000\361\364\365\365\370\000\000\364\365\365\365\361\000\000\000\000\000\370\365\365\365\370\000\363\365\365\365\365\365\365\365\365\365\365\370\000\370\365\365\365\365\365\365\365\365\365\365\364\000\370\365\365\370\000\000\000\000\370\365\365\361\361\364\365\365\365\365\365\365\364\361\000\377\377\377\377\377\000\000\000\361\370\364\364\364\364\370\361\000\377\377\377\377\377\000\000\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\361\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\370\364\364\364\370\000\000\000\000\000\000\361\364\364\364\370\000\000\363\364\364\364\361\000\000\000\000\000\370\364\364\364\370\000\363\364\364\364\364\364\364\364\364\364\364\370\000\370\364\364\364\364\364\364\364\364\364\364\364\000\370\364\364\370\000\000\000\000\370\364\364\361\361\364\364\364\364\364\364\364\364\361\000\377\377\377\377\377\000\000\000\370\370\364\364\364\364\370\361\000\377\377\377\377\377\000\000\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\361\000\361\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\370\364\364\364\370\000\000\000\000\000\000\361\364\364\364\370\000\000\370\364\364\364\361\000\000\000\000\000\370\364\364\364\370\000\370\364\364\364\364\364\364\364\364\364\364\370\000\370\364\364\364\364\364\364\364\364\364\364\364\000\361\364\364\370\000\000\000\000\362\364\364\361\361\364\364\364\364\364\364\364\364\361\000\377\377\377\377\377\000\000\000\370\364\364\364\364\364\370\000\000\377\377\377\377\377\000\000\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\361\000\361\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\370\364\364\364\370\000\000\000\000\000\000\361\364\364\364\370\000\000\370\364\364\364\361\000\000\000\000\000\370\364\364\364\370\000\370\364\364\364\364\364\364\364\364\364\364\370\000\363\364\364\364\364\364\364\364\364\364\364\364\361\361\364\364\363\000\000\000\000\362\364\364\361\361\364\364\364\364\364\364\364\364\361\000\377\377\377\377\377\000\000\000\370\364\364\364\364\364\370\000\000\377\377\377\377\377\000\000\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\361\000\361\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\370\364\364\364\370\000\000\000\000\000\000\361\364\364\364\370\000\000\370\364\364\364\361\000\000\000\000\000\370\364\364\364\362\000\370\364\364\364\364\364\364\364\364\364\364\370\000\362\364\364\364\364\364\364\364\364\364\364\364\361\361\364\364\363\000\000\000\000\362\364\364\362\361\364\364\364\364\364\370\370\370\362\000\377\377\377\377\377\000\000\000\370\364\364\364\364\364\370\000\000\377\377\377\377\377\000\000\000\361\370\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\361\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\364\370\000\000\363\364\364\364\370\000\000\000\000\000\000\361\364\364\364\370\000\000\370\364\364\364\361\000\000\000\000\000\362\364\370\370\362\000\370\370\370\370\370\370\370\370\370\370\370\362\000\362\370\370\370\370\370\370\370\370\370\370\370\000\361\370\370\362\000\000\000\000\361\370\370\361\000\361\361\361\361\361\361\361\361\000\000\377\377\377\377\377\000\000\000\362\364\364\364\364\364\370\000\000\377\377\377\377\377\000\000\000\000\370\364\364\364\364\364\364\364\364\364\364\364\364\363\363\364\364\364\364\370\000\000\361\370\364\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\000\000\370\370\370\370\370\000\000\000\000\000\000\361\370\370\370\370\000\000\361\362\362\362\000\000\000\000\000\000\361\361\361\361\000\000\000\361\361\361\361\361\361\361\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\000\000\000\370\370\370\370\370\370\370\000\000\377\377\377\377\377\000\000\000\000\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\370\362\362\000\000\000\362\362\362\362\362\362\362\362\361\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\361\361\361\361\361\361\361\000\000\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\000\000\000\000\000\000\000\000\000\000\000\377\377\377\377\377\377\377\000\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377\377"
 
+	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
+	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
+	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
+	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
 	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
 	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
 	.ident	"clang version 19.1.0 (https://github.com/CE-Programming/llvm-project ef28e9c54cd1333a6091ab2ffbd315b465fc5090)"
@@ -6989,14 +6677,16 @@ _y:
 	.extern	__idivs
 	.extern	_boot_GetDate
 	.extern	_gfx_FillRectangle_NoClip
+	.extern	__bshru
 	.extern	_boot_GetTime
+	.extern	_gfx_ShiftLeft
 	.extern	_gfx_PrintStringXY
-	.extern	_llvm.memset.p0.i64
 	.extern	__ineg
+	.extern	_llvm.memset.p0.i64
 	.extern	_llvm.umin.i8
 	.extern	__ior
-	.extern	_llvm.memset.p0.i24
 	.extern	_gfx_SetColor
+	.extern	_llvm.memset.p0.i24
 	.extern	_llvm.memcpy.p0.p0.i24
 	.extern	_gfx_End
 	.extern	_llvm.eh.sjlj.setup.dispatch
@@ -7046,6 +6736,7 @@ _y:
 	.extern	_gfx_SetMonospaceFont
 	.extern	__bshl
 	.extern	__ishrs
+	.extern	_gfx_Blit
 	.extern	_gfx_SetDraw
 	.extern	__ixor
 	.extern	__ishl

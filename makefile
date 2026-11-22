@@ -5,7 +5,7 @@
 NAME = Technicl
 DESCRIPTION = "Test"
 COMPRESSED = YES
-COMPRESSED_MODE = zx7
+COMPRESSED_MODE = zx7 #zx0 later
 ARCHIVED = YES
 
 CFLAGS = -Wall -Wextra -Oz

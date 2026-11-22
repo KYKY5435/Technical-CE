@@ -40,5 +40,6 @@ obj/src/draw.cpp.bc: src\draw.cpp \
   src\TINYSTL\unordered_map.h src\TINYSTL\allocator.h \
   src\TINYSTL\stddef.h src\TINYSTL\buffer.h src\TINYSTL\new.h \
   src\TINYSTL\traits.h src\TINYSTL\hash.h src\TINYSTL\hash_base.h \
-  src\perlin.h src\gfx\gfx.h src\gfx\game8.h src\gfx\gameTiles.h \
+  src\perlin.h src\gfx\gfx.h src\gfx\game8.h src\gfx\titlep.h \
+  src\gfx\title_static.h src\gfx\title_anim.h src\gfx\gameTiles.h \
   src\gfx\cursor.h src\game.h

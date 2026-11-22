@@ -51,6 +51,10 @@ _gfx_SetDraw:
  .type _gfx_SwapDraw, @function
 _gfx_SwapDraw:
  jp 30
+ .global _gfx_Blit
+ .type _gfx_Blit, @function
+_gfx_Blit:
+ jp 33
  .global _gfx_PrintUInt
  .type _gfx_PrintUInt, @function
 _gfx_PrintUInt:
@@ -83,6 +87,10 @@ _gfx_FillRectangle_NoClip:
  .type _gfx_SetClipRegion, @function
 _gfx_SetClipRegion:
  jp 129
+ .global _gfx_ShiftLeft
+ .type _gfx_ShiftLeft, @function
+_gfx_ShiftLeft:
+ jp 141
  .global _gfx_AllocSprite
  .type _gfx_AllocSprite, @function
 _gfx_AllocSprite:

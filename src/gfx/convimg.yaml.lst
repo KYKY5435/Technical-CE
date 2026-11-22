@@ -1,5 +1,11 @@
 game8.h
 game8.c
+titlep.h
+titlep.c
+title_static.h
+title_static.c
+title_anim.h
+title_anim.c
 gameTiles.h
 gameTiles.c
 cursor.h

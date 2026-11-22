@@ -35,9 +35,12 @@ struct Tile
 };
 
 Tile to_update_tiles[256] = {};
+// index of ADDING tile count array
 uint8_t tile_count = 0;
+// index of tile count array
 uint8_t tick_tile_count = 0;
 
+// index of number of tiles left to tick
 uint8_t number_of_ticks_left = 0;
 
 /*
@@ -221,12 +224,14 @@ void concurrent_tick(tinystl::unordered_map<uint24_t, uint8_t> &modified_tiles)
     // draw
     gfx_SetDrawScreen();
     gfx_Sprite(gameTiles_tiles[tilemap_buffer[current_x % 128][current_y % 128]], (current_x - x) * TILE_SIZE, (current_y - y) * TILE_SIZE);
-    gfx_SetDrawBuffer();
+}
+
+uint8_t getTicksLeft() {
+    return number_of_ticks_left;
 }
 
 /*
 WILL BE REMOVED DO NOT USE!!!!!!!
-*/
 void tick(tinystl::unordered_map<uint24_t, uint8_t> &tick_tiles, tinystl::unordered_map<uint24_t, uint8_t> &modified_tiles)
 {
     if (tick_tiles.size() == 0)
@@ -262,12 +267,12 @@ void tick(tinystl::unordered_map<uint24_t, uint8_t> &tick_tiles, tinystl::unorde
     {
         // the tick routine
         switch (tick_val)
-        { /*
+        { 
              1: add
              2: delete
              3: TURN ON electicity, red wire, etc.
              4: TURN OFF electicity, red wire, etc.
-             */
+             
         case 3:
         case 4:
             if (tick_val == 3)
@@ -413,3 +418,4 @@ void tick(tinystl::unordered_map<uint24_t, uint8_t> &tick_tiles, tinystl::unorde
 
     return;
 }
+*/

@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <fileioc.h>
 
+#include "title.h"
 #include "save.h"
 #include "draw.h"
 #include "tick.h"
@@ -29,6 +30,8 @@ uint24_t preloaded_y = 0;
 uint24_t seed = 0;
 uint24_t x = 0, y = 0;
 
+uint8_t selection_x = 7, selection_y = 7;
+
 void init()
 {
     kb_SetMode(MODE_3_CONTINUOUS);
@@ -42,6 +45,8 @@ void init()
 
     gfx_SetTextFGColor(0x1);
     gfx_SetTextBGColor(0x0);
+
+    title();
 
     game();
 }
@@ -103,6 +108,8 @@ void game()
 
     gfx_SwapDraw();
 
+    gfx_SetDrawScreen();
+
     while (!kb_IsDown(kb_KeyClear))
     {
         if (kb_AnyKey())
@@ -133,29 +140,59 @@ void game()
                 moveX = true;
                 generateTopLeft = false;
             }
+
+            // selection movement
+            if (kb_IsDown(kb_Key1) || kb_IsDown(kb_Key2) || kb_IsDown(kb_Key3) || kb_IsDown(kb_Key4) || kb_IsDown(kb_Key6) || kb_IsDown(kb_Key7) || kb_IsDown(kb_Key8) || kb_IsDown(kb_Key9))
+            {
+                gfx_Sprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                if (kb_IsDown(kb_Key8) || kb_IsDown(kb_Key7) || kb_IsDown(kb_Key9))
+                {
+                    selection_y--;
+                }
+                if (kb_IsDown(kb_Key2) || kb_IsDown(kb_Key1) || kb_IsDown(kb_Key3))
+                {
+                    selection_y++;
+                }
+                if (kb_IsDown(kb_Key6) || kb_IsDown(kb_Key9) || kb_IsDown(kb_Key3))
+                {
+                    selection_x++;
+                }
+                if (kb_IsDown(kb_Key4) || kb_IsDown(kb_Key7) || kb_IsDown(kb_Key1))
+                {
+                    selection_x--;
+                }
+                if (selection_x == 14 * 4 + 1)
+                    selection_x = 14 * 4;
+                if (selection_y == 14 * 4 + 1)
+                    selection_y = 14 * 4;
+                if (selection_x == 0xff /* 255 */)
+                    selection_x = 0;
+                if (selection_y == 0xff)
+                    selection_y = 0;
+
+                gfx_GetSprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                gfx_TransparentSprite_NoClip(cursor, 16 * selection_x / 4, 16 * selection_y / 4);
+            }
+
             if (kb_IsDown(kb_Key2nd))
             {
-                gfx_SetDrawScreen();
-                add_tick_tile(x + 4, y + 2, tile_selection, Tick_Types::ADD);
+                gfx_Sprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
 
-                gfx_GetSprite_NoClip(curser_bg, 64, 32);
-                gfx_TransparentSprite_NoClip(cursor, 64, 32);
+                add_tick_tile(x + (selection_x + 2 /*sprite offset*/) / 4, y + (selection_y + 2) / 4, tile_selection, Tick_Types::ADD);
 
-                gfx_SetDrawBuffer();
+                gfx_GetSprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                gfx_TransparentSprite_NoClip(cursor, 16 * selection_x / 4, 16 * selection_y / 4);
             }
             if (kb_IsDown(kb_KeyAlpha))
             {
                 if (tilemap_buffer[x % 128 + 4][y % 128 + 2] != 0)
                 {
-                    gfx_SetDrawScreen();
 
-                    add_tick_tile(x + 4, y + 2, tile_selection, Tick_Types::REMOVE);
+                    add_tick_tile(x + selection_x / 4, y + selection_y / 4, tile_selection, Tick_Types::REMOVE);
 
-                    gfx_Sprite_NoClip(gameTiles_tiles[0], 64, 32);
-                    gfx_GetSprite_NoClip(curser_bg, 64, 32);
-                    gfx_TransparentSprite_NoClip(cursor, 64, 32);
-
-                    gfx_SetDrawBuffer();
+                    gfx_Sprite_NoClip(gameTiles_tiles[0], selection_x / 4, 16 * selection_y / 4);
+                    gfx_GetSprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                    gfx_TransparentSprite_NoClip(cursor, 16 * selection_x / 4, 16 * selection_y / 4);
                 }
             }
             if (kb_IsDown(kb_KeyMode))
@@ -165,8 +202,7 @@ void game()
 
             if (generate)
             {
-                gfx_SetDrawScreen();
-                gfx_Sprite_NoClip(curser_bg, 64, 32);
+                gfx_Sprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
                 gfx_SetDrawBuffer();
 
                 gfx_SetClipRegion(0, 0, BASE_X - 5 * TILE_SIZE, BASE_Y);
@@ -181,15 +217,20 @@ void game()
                 gfx_SetTextXY(BASE_X - 5 * TILE_SIZE + 16, 112);
                 gfx_PrintUInt(y, 8);
 
-                gfx_GetSprite_NoClip(curser_bg, 64, 32);
-                gfx_TransparentSprite_NoClip(cursor, 64, 32);
-
-                gfx_SetDrawBuffer();
+                gfx_GetSprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                gfx_TransparentSprite_NoClip(cursor, 16 * selection_x / 4, 16 * selection_y / 4);
             }
         }
         else
         {
-            concurrent_tick(modified_tiles);
+            // to do: make it so that only updates if tick
+            if (getTicksLeft())
+            {
+                gfx_Sprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                concurrent_tick(modified_tiles);
+                gfx_GetSprite_NoClip(curser_bg, 16 * selection_x / 4, 16 * selection_y / 4);
+                gfx_TransparentSprite_NoClip(cursor, 16 * selection_x / 4, 16 * selection_y / 4);
+            }
         }
         // tick(tick_tiles, modified_tiles,x,y); not needed if nothing happens
     }
